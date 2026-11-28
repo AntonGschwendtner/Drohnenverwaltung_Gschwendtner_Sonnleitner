@@ -91,7 +91,7 @@ import { StripSkeleton } from '../shared/strip-skeleton';
       } @else if (activeLoansErrorMessage(); as message) {
         <p class="error" role="alert">{{ message }}</p>
       } @else if (activeLoans().length === 0) {
-        <app-empty-state>{{ i18n.t('loans.empty') }}</app-empty-state>
+        <app-empty-state art="drone">{{ i18n.t('loans.empty') }}</app-empty-state>
       } @else {
         <table>
           <thead>

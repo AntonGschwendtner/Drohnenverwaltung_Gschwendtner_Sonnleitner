@@ -209,7 +209,7 @@ The drone page SHALL show the number of all drones, of available drones and of l
 - WHEN the drone page is shown
 - THEN the overview shows 3 drones, 2 available and 1 loaned
 
-## Weitere Anforderungen (REQ-015 bis REQ-046)
+## Weitere Anforderungen (REQ-015 bis REQ-051)
 
 Diese Anforderungen sind als OpenSpec-Changes beschlossen und alle umgesetzt (Stand 2026-11-25). Die vollständigen Szenarien stehen in den Delta-Specs des jeweiligen Change unter `openspec/changes/<change>/specs/`.
 
@@ -247,6 +247,11 @@ Diese Anforderungen sind als OpenSpec-Changes beschlossen und alle umgesetzt (St
 | REQ-044 | Erfolgsmeldungen | Kurze Meldung unten rechts nach jeder erfolgreichen Aktion, verschwindet von selbst | `ux-polish` |
 | REQ-045 | Heute als Ampel | Kacheln auf der Startseite leuchten in ihrer Farbe, sobald sie etwas zählen | `ux-polish` |
 | REQ-046 | Rückgabe per QR-Code | Der QR-Code einer ausgeliehenen Drohne öffnet direkt ihre Rückgabe | `ux-polish` |
+| REQ-047 | Leere Listen mit erstem Schritt | Zeichnung einer schwebenden Drohne, Knopf „Erste Drohne/Gruppe anlegen“ | `design-polish` |
+| REQ-048 | Laden als Radar | Drehender Radarstrahl über den Platzhaltern | `design-polish` |
+| REQ-049 | Lebendige Status-Lichter | Verfügbar atmet, Defekt blinkt, Überfällig glüht; still bei reduzierter Bewegung | `design-polish` |
+| REQ-050 | Gefährliche Fragen in Rot | Roter Warnstreifen und roter Knopf bei allem, was sich nicht rückgängig machen lässt | `design-polish` |
+| REQ-051 | Zeitstrahl einer Drohne | Ausleihen als farbige Balken je Gruppe, Schäden als rote Markierungen | `design-polish` |
 
 ## Out of Scope
 

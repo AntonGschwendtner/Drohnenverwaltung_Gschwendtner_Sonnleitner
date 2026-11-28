@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ApiService, DefectReport, readErrorMessage } from '../api.service';
@@ -69,6 +69,8 @@ export class DefectHistory {
   readonly for = input.required<'drone' | 'studentGroup'>();
   readonly id = input.required<number>();
   readonly version = input(0);
+  /** The reports once loaded, for example for the timeline of a drone (REQ-051). */
+  readonly loaded = output<DefectReport[]>();
 
   protected readonly reports = signal<DefectReport[]>([]);
   protected readonly errorMessage = signal<string | null>(null);
@@ -87,6 +89,7 @@ export class DefectHistory {
     this.request = this.api.listDefects(filter).subscribe({
       next: (reports) => {
         this.reports.set(reports);
+        this.loaded.emit(reports);
         this.errorMessage.set(null);
       },
       error: (error: unknown) => this.errorMessage.set(readErrorMessage(error, this.i18n.t('error.fallback'))),

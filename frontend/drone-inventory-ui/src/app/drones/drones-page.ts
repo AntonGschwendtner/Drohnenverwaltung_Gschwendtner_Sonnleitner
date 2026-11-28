@@ -75,7 +75,10 @@ import { DroneTrashSection } from './drone-trash-section';
     } @else if (loadErrorMessage(); as message) {
       <p class="error" role="alert">{{ message }}</p>
     } @else if (drones().length === 0) {
-      <app-empty-state>{{ i18n.t('drones.empty') }}</app-empty-state>
+      <app-empty-state art="drone">
+        {{ i18n.t('drones.empty') }}
+        <button emptyAction type="button" class="empty-action" (click)="focusNewName()">{{ i18n.t('drones.addFirst') }}</button>
+      </app-empty-state>
     } @else {
       <div class="list-tools">
         <app-search-field [label]="i18n.t('search.label')" [placeholder]="i18n.t('drones.searchHint')" [(value)]="search" />
@@ -299,6 +302,13 @@ export class DronesPage implements OnInit {
       this.statusFilter();
       untracked(() => this.editingId.set(null));
     });
+  }
+
+  /** The first step from an empty list: the name field of the form above (REQ-047). */
+  protected focusNewName(): void {
+    const field = this.document.querySelector<HTMLInputElement>('form input[name="name"]');
+    field?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    field?.focus({ preventScroll: true });
   }
 
   ngOnInit(): void {

@@ -80,6 +80,7 @@ import { EmptyState } from '../shared/empty-state';
 
     @if (pendingPermanent(); as group) {
       <app-confirm-dialog
+        tone="danger"
         [heading]="i18n.t('trash.permanentTitle', { name: group.name })"
         [text]="i18n.t('trash.permanentText', { name: group.name })"
         [confirmLabel]="history() === 'keep' ? i18n.t('trash.confirmKeep') : i18n.t('trash.confirmAll')"
@@ -103,6 +104,7 @@ import { EmptyState } from '../shared/empty-state';
 
     @if (pendingEmpty()) {
       <app-confirm-dialog
+        tone="danger"
         [heading]="i18n.t('trash.emptyTitle')"
         [text]="i18n.t('trash.emptyTextGroups', { count: '' + groups().length })"
         [confirmLabel]="history() === 'keep' ? i18n.t('trash.confirmKeep') : i18n.t('trash.confirmAll')"
