@@ -1,6 +1,6 @@
 # Projektauftrag Drohnenverwaltung (Kurzfassung)
 
-Quelle: Folien `INF4_SYP_19_Projektauftrag_Drohnenverwaltung`, SYP 4. INF, 2026/27, DI (FH) Markus Falkensteiner.
+Quelle: Folien `INF4_SYP_19_Projektauftrag_Drohnenverwaltung`.
 Bewertet werden Verstaendnis, Nachvollziehbarkeit und Tests, nicht die Menge an Code.
 
 ## Ziel und Technik
