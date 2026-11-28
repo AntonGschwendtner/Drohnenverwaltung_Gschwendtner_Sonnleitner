@@ -3,7 +3,7 @@ import { afterNextRender, Component, computed, effect, inject, Injector, OnInit,
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
-import { ApiService, Drone, DroneStatus, readErrorMessage, StudentGroup } from '../api.service';
+import { ApiService, Drone, DroneStatus, Loan, readErrorMessage, StudentGroup } from '../api.service';
 import { I18nService } from '../i18n.service';
 import { ToastService } from '../shared/toast.service';
 import { ConfirmDialog } from '../shared/confirm-dialog';
@@ -15,6 +15,9 @@ import { SortState, sortItems, SortValue } from '../shared/sort';
 import { matchesSearch, SearchField } from '../shared/search-field';
 import { StripSkeleton } from '../shared/strip-skeleton';
 import { DroneTrashSection } from './drone-trash-section';
+
+/** Where the drone page remembers list or tiles (REQ-052). */
+const DRONE_VIEW_KEY = 'drone-inventory.drone-view';
 
 @Component({
   selector: 'app-drones-page',
@@ -89,6 +92,10 @@ import { DroneTrashSection } from './drone-trash-section';
             </button>
           }
         </div>
+        <div class="segmented view-toggle" role="group" [attr.aria-label]="i18n.t('drones.viewLabel')">
+          <button type="button" class="view-list" [attr.aria-pressed]="view() === 'list'" (click)="setView('list')">{{ i18n.t('drones.viewList') }}</button>
+          <button type="button" class="view-tiles" [attr.aria-pressed]="view() === 'tiles'" (click)="setView('tiles')">{{ i18n.t('drones.viewTiles') }}</button>
+        </div>
       </div>
 
       @if (listErrorMessage(); as message) {
@@ -97,6 +104,62 @@ import { DroneTrashSection } from './drone-trash-section';
 
       @if (visibleDrones().length === 0) {
         <app-empty-state>{{ i18n.t('drones.noMatch') }}</app-empty-state>
+      } @else if (view() === 'tiles') {
+      <ul class="drone-tiles">
+        @for (drone of visibleDrones(); track drone.id; let index = $index) {
+          @let loan = activeLoanByDrone().get(drone.id);
+          <li
+            [class]="'drone-tile tile-' + drone.status.toLowerCase()"
+            [class.tile-overdue]="loan?.isOverdue"
+            [attr.data-drone-tile]="drone.id"
+            [style.animation-delay.ms]="index * 40"
+          >
+            <div class="drone-tile-head">
+              <span class="drone-tile-bay">{{ (index + 1).toString().padStart(2, '0') }}</span>
+              <span [class]="'status-' + drone.status.toLowerCase()">{{ i18n.t(statusKey(drone.status)) }}</span>
+            </div>
+            <a class="drone-tile-name" [routerLink]="['/drones', drone.id]">{{ drone.name }}</a>
+            <p class="drone-tile-desc">{{ drone.description || i18n.t('drones.noDescription') }}</p>
+            @if (loan) {
+              <p class="drone-tile-loan">
+                <span>{{ loan.studentGroupName }} · {{ i18n.t('loans.days', { days: '' + (loan.daysActive ?? 0) }) }}</span>
+                @if (loan.isOverdue) {
+                  <span class="long-running overdue">
+                    {{ loan.daysOverdue === 1 ? i18n.t('loans.overdueDay') : i18n.t('loans.overdueDays', { days: '' + (loan.daysOverdue ?? 0) }) }}
+                  </span>
+                } @else if (loan.isDueToday) {
+                  <span class="long-running due-today-badge">{{ i18n.t('loans.dueToday') }}</span>
+                }
+              </p>
+            }
+            @if (drone.defectNote) {
+              <span class="strip-note defect-note">{{ i18n.t('drones.defectLabel', { defect: drone.defectNote }) }}@if (drone.defectGroupName) { ({{ drone.defectGroupName }})}</span>
+            }
+            @if (drone.nextReservationDate) {
+              <span class="strip-note reservation-note">
+                {{ i18n.t('reservations.hint', { date: (drone.nextReservationDate | date: 'dd.MM.yyyy') ?? '', group: drone.nextReservationGroup ?? '' }) }}
+              </span>
+            }
+            <div class="drone-tile-actions">
+              @if (drone.status === 'Available') {
+                <button type="button" class="quiet report" (click)="askToReportDefect(drone, $event)" [disabled]="busyId() !== null">
+                  {{ i18n.t('drones.reportDefect') }}<span class="visually-hidden"> {{ drone.name }}</span>
+                </button>
+              } @else if (drone.status === 'Defective') {
+                <button type="button" class="quiet repair" (click)="askToRepair(drone, $event)" [disabled]="busyId() !== null">
+                  {{ i18n.t('drones.repair') }}<span class="visually-hidden"> {{ drone.name }}</span>
+                </button>
+              }
+              <button type="button" class="quiet edit" (click)="editInList(drone)" [disabled]="busyId() !== null">
+                {{ i18n.t('action.edit') }}<span class="visually-hidden"> {{ drone.name }}</span>
+              </button>
+              <button type="button" class="quiet delete" (click)="askToDelete(drone, $event)" [disabled]="busyId() !== null" [class.busy]="busyId() === drone.id">
+                {{ i18n.t('action.delete') }}<span class="visually-hidden"> {{ drone.name }}</span>
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
       } @else {
       <table>
         <thead>
@@ -304,10 +367,52 @@ export class DronesPage implements OnInit {
     });
   }
 
+  /**
+   * List or tiles (REQ-052). The choice is remembered in this browser. The tiles also show who has a drone, so the
+   * active loans are loaded only when the tiles are shown.
+   */
+  protected readonly view = signal<'list' | 'tiles'>(this.readView());
+  private readonly activeLoans = signal<Loan[]>([]);
+  protected readonly activeLoanByDrone = computed(
+    () => new Map(this.activeLoans().filter((loan) => loan.droneId !== null).map((loan) => [loan.droneId as number, loan])),
+  );
+  private readonly loadLoansForTiles = effect(() => {
+    if (this.view() !== 'tiles') {
+      return;
+    }
+    this.drones();
+    untracked(() =>
+      this.api.listLoans('Active').subscribe({ next: (loans) => this.activeLoans.set(loans), error: () => undefined }),
+    );
+  });
+
+  protected setView(view: 'list' | 'tiles'): void {
+    this.view.set(view);
+    try {
+      this.document.defaultView?.localStorage.setItem(DRONE_VIEW_KEY, view);
+    } catch {
+      // Without storage the choice simply lasts until the page is left.
+    }
+  }
+
+  /** Editing happens in the list, where the fields have room. */
+  protected editInList(drone: Drone): void {
+    this.setView('list');
+    this.startEdit(drone);
+  }
+
+  private readView(): 'list' | 'tiles' {
+    try {
+      return this.document.defaultView?.localStorage.getItem(DRONE_VIEW_KEY) === 'tiles' ? 'tiles' : 'list';
+    } catch {
+      return 'list';
+    }
+  }
+
   /** The first step from an empty list: the name field of the form above (REQ-047). */
   protected focusNewName(): void {
     const field = this.document.querySelector<HTMLInputElement>('form input[name="name"]');
-    field?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    field?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
     field?.focus({ preventScroll: true });
   }
 

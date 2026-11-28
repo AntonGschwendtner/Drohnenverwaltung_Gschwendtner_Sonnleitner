@@ -87,3 +87,12 @@ A drone or student group with a reservation for today or a later day SHALL NOT b
 - **GIVEN** "TELLO-07" is reserved for "Group 3" on 21.08.2026
 - **WHEN** the general reset deletes all drones
 - **THEN** no reservation is listed
+
+### Requirement: Week overview
+The reservation page SHALL show a week from Monday to Sunday with the drones as rows (REQ-053). A reserved day shows the student group. A free day from today on, for a drone that is not defective, can be chosen and fills drone and date of the reservation form. The week can be moved forward and back; on Saturday and Sunday the overview starts with the next week.
+
+#### Scenario: Pick a free day
+- **GIVEN** today is Wednesday, 19.08.2026, and "TELLO-07" is reserved for "Group 3" on Friday
+- **WHEN** the reservation page is opened
+- **THEN** the overview shows "Group 3" on Friday and free days from Wednesday on
+- **AND** choosing Thursday fills "TELLO-07" and 20.08.2026 into the form

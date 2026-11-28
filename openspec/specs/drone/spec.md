@@ -328,3 +328,12 @@ The detail page of a drone SHALL show its loans and damage reports on a timeline
 - **GIVEN** "TELLO-07" was loaned to "Group 3" and is now loaned to "Group 4", and "Group 4" reported a damage
 - **WHEN** the detail page of "TELLO-07" is opened
 - **THEN** the timeline shows a bar for "Group 3", a striped bar for "Group 4" up to today and a red mark on the day of the report
+
+### Requirement: Drones as tiles
+The drone list SHALL offer a tile view next to the list (REQ-052). Each tile shows number, status, name, description, the student group with the days of an active loan and its due or overdue mark, a defect and the next reservation, and the actions of the list; editing switches to the list. Search and status filter apply to both views. The chosen view SHALL be remembered in the browser.
+
+#### Scenario: Switch to tiles
+- **GIVEN** "TELLO-07" is loaned to "Group 3" for 9 days and 2 days overdue
+- **WHEN** the tile view is chosen
+- **THEN** the tile of "TELLO-07" shows "Group 3 · 9 days" and "Overdue for 2 days"
+- **AND** the next visit of the drone page opens with tiles

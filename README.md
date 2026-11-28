@@ -8,6 +8,7 @@ Eine Web-Anwendung, mit der Drohnen und ihr Zubehör an Gruppen verliehen werden
 - Drohnen mit Namen und Beschreibung anlegen, zum Beispiel mit der WLAN-SSID oder bekannten Mängeln. Der Status (**Available**, **Loaned** oder **Defective**) ergibt sich automatisch aus Ausleihen und Schäden und wird nie von Hand gesetzt.
 - Gruppen anlegen und ihre Mitglieder mit Namen festhalten, einschließlich eines Gruppenleiters. Die Suche findet Gruppen auch über ihre Mitglieder.
 - Drohnen und Gruppen direkt in der Liste bearbeiten.
+- Die Drohnen wahlweise als Liste oder als **Kacheln** anzeigen. Die Kacheln zeigen auch, welche Gruppe eine Drohne gerade hat und ob sie fällig oder überfällig ist.
 - Eine Detailseite für jede Drohne und jede Gruppe mit der aktiven Ausleihe, allen früheren Ausleihen und der Schadens-Historie. Bei Drohnen zeigt ein **Zeitstrahl** alle Ausleihen als farbige Balken je Gruppe und Schäden als rote Markierungen.
 - **Papierkorb:** Gelöschte Drohnen und Gruppen landen zuerst im Papierkorb. Dort lassen sie sich wiederherstellen, einzeln endgültig löschen oder mit „Papierkorb leeren“ alle auf einmal entfernen. Dabei entscheidet man, ob ihre Ausleihen in der Historie bleiben.
 
@@ -25,6 +26,7 @@ Eine Web-Anwendung, mit der Drohnen und ihr Zubehör an Gruppen verliehen werden
 
 ### Reservierungen
 - Eine Drohne für eine Gruppe an einem bestimmten Tag freihalten. An diesem Tag kann nur diese Gruppe sie ausleihen.
+- Eine **Wochenübersicht** zeigt alle Drohnen und Tage auf einen Blick. Ein Klick auf einen freien Tag trägt Drohne und Datum ins Formular ein.
 - Die Drohnenliste und das Ausleihformular zeigen die nächste Reservierung, die Startseite die Reservierungen von heute.
 - Eine reservierte Drohne oder Gruppe kommt erst nach dem Stornieren in den Papierkorb.
 

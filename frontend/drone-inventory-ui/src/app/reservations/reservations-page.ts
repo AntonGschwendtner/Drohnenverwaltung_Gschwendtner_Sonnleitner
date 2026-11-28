@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, DOCUMENT } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -54,6 +54,59 @@ import { StripSkeleton } from '../shared/strip-skeleton';
         <button type="submit" [disabled]="saving()" [class.busy]="saving()">{{ i18n.t('reservations.reserve') }}</button>
       </form>
     </section>
+
+    @if (!loading() && drones().length > 0) {
+      <section class="week" aria-labelledby="reservation-week">
+        <div class="week-head">
+          <h2 id="reservation-week">{{ i18n.t('week.title') }}</h2>
+          <div class="week-nav">
+            <button type="button" class="quiet week-prev" (click)="moveWeek(-1)" [attr.aria-label]="i18n.t('week.previous')">←</button>
+            <span class="week-range">{{ weekDays()[0].iso | date: 'dd.MM.' }} – {{ weekDays()[6].iso | date: 'dd.MM.yyyy' }}</span>
+            <button type="button" class="quiet week-next" (click)="moveWeek(1)" [attr.aria-label]="i18n.t('week.next')">→</button>
+            @if (weekOffset() !== startWeek) {
+              <button type="button" class="quiet week-now" (click)="weekOffset.set(startWeek)">{{ i18n.t('week.thisWeek') }}</button>
+            }
+          </div>
+        </div>
+        <div class="week-scroll">
+          <table class="week-grid">
+            <thead>
+              <tr>
+                <th scope="col">{{ i18n.t('field.drone') }}</th>
+                @for (day of weekDays(); track day.iso) {
+                  <th scope="col" [class.week-today]="day.iso === today" [class.week-weekend]="day.weekend">
+                    <span class="week-dayname">{{ day.name }}</span>
+                    <span class="week-date">{{ day.iso | date: 'dd.MM.' }}</span>
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (drone of drones(); track drone.id) {
+                <tr [attr.data-week-drone]="drone.id">
+                  <th scope="row">{{ drone.name }}</th>
+                  @for (day of weekDays(); track day.iso) {
+                    @let reservation = reservationAt().get(drone.id + '|' + day.iso);
+                    <td [class.week-today]="day.iso === today" [class.week-weekend]="day.weekend">
+                      @if (reservation) {
+                        <span class="week-booked" [title]="reservation.studentGroupName">{{ reservation.studentGroupName }}</span>
+                      } @else if (day.iso >= today && drone.status !== 'Defective') {
+                        <button
+                          type="button"
+                          class="week-free"
+                          (click)="pick(drone, day.iso)"
+                          [attr.aria-label]="i18n.t('week.reserve', { drone: drone.name, date: (day.iso | date: 'dd.MM.yyyy') ?? '' })"
+                        >+</button>
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
 
     <section aria-labelledby="upcoming-reservations">
       <h2 id="upcoming-reservations">{{ i18n.t('reservations.upcoming') }}</h2>
@@ -121,6 +174,7 @@ import { StripSkeleton } from '../shared/strip-skeleton';
 export class ReservationsPage implements OnInit {
   private readonly api = inject(ApiService);
   protected readonly i18n = inject(I18nService);
+  private readonly document = inject(DOCUMENT);
 
   protected readonly today = ReservationsPage.localDate(new Date());
   protected readonly form = inject(FormBuilder).group({
@@ -165,6 +219,39 @@ export class ReservationsPage implements OnInit {
   }
 
   // The backend checks day, drone, group and double reservations; the form shows its answer.
+  /**
+   * The week overview (REQ-053): drones as rows, Monday to Sunday as columns. A reserved day shows the group; a free
+   * day from today on can be chosen and fills the form above.
+   */
+  // On Saturday and Sunday the week is nearly over, so the overview starts with the next one.
+  protected readonly startWeek = [0, 6].includes(new Date().getDay()) ? 1 : 0;
+  protected readonly weekOffset = signal(this.startWeek);
+  protected readonly weekDays = computed(() => {
+    const names = this.i18n.language() === 'de' ? ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const now = new Date();
+    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7) + this.weekOffset() * 7);
+    return names.map((name, index) => {
+      const date = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + index);
+      return { name, iso: ReservationsPage.localDate(date), weekend: index >= 5 };
+    });
+  });
+  protected readonly reservationAt = computed(
+    () => new Map(this.reservations().map((reservation) => [`${reservation.droneId}|${reservation.date}`, reservation])),
+  );
+
+  protected moveWeek(step: number): void {
+    this.weekOffset.update((offset) => offset + step);
+  }
+
+  /** A free day fills drone and date; the group is still to choose, so it gets the focus. */
+  protected pick(drone: Drone, date: string): void {
+    this.form.patchValue({ droneId: drone.id, date });
+    this.saveErrorMessage.set(null);
+    const group = this.document.querySelector<HTMLSelectElement>('select[name="studentGroupId"]');
+    group?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    group?.focus({ preventScroll: true });
+  }
+
   protected reserve(): void {
     if (this.saving()) {
       return;
