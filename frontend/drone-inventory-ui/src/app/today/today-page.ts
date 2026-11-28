@@ -1,4 +1,4 @@
-import { DatePipe, DOCUMENT } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -23,23 +23,23 @@ import { StripSkeleton } from '../shared/strip-skeleton';
     } @else if (errorMessage(); as message) {
       <p class="error" role="alert">{{ message }}</p>
     } @else {
-      <section class="overview" [attr.aria-label]="i18n.t('today.numbers')">
+      <section class="overview overview-today" [attr.aria-label]="i18n.t('today.numbers')">
         <dl>
           <div class="overview-tile overview-active" [class.is-hot]="activeLoans().length > 0">
             <dt>{{ i18n.t('today.activeLoans') }}</dt>
-            <dd><a class="tile-link" routerLink="/loans" [attr.aria-label]="i18n.t('today.tileActive', { count: '' + activeLoans().length })">{{ activeLoans().length }}</a></dd>
+            <dd>{{ activeLoans().length }}</dd>
           </div>
           <div class="overview-tile overview-due-today" [class.is-hot]="dueToday().length > 0">
             <dt>{{ i18n.t('loans.dueToday') }}</dt>
-            <dd><a class="tile-link" href="#today-due-list" (click)="jump($event, 'today-due-list')" [attr.aria-label]="i18n.t('today.tileDue', { count: '' + dueToday().length })">{{ dueToday().length }}</a></dd>
+            <dd>{{ dueToday().length }}</dd>
           </div>
           <div class="overview-tile overview-defective" [class.is-hot]="overdue().length > 0">
             <dt>{{ i18n.t('loans.overdue') }}</dt>
-            <dd><a class="tile-link" href="#today-overdue-list" (click)="jump($event, 'today-overdue-list')" [attr.aria-label]="i18n.t('today.tileOverdue', { count: '' + overdue().length })">{{ overdue().length }}</a></dd>
+            <dd>{{ overdue().length }}</dd>
           </div>
           <div class="overview-tile overview-available" [class.is-hot]="availableDrones() > 0">
             <dt>{{ i18n.t('today.availableDrones') }}</dt>
-            <dd><a class="tile-link" routerLink="/drones" [attr.aria-label]="i18n.t('today.tileAvailable', { count: '' + availableDrones() })">{{ availableDrones() }}</a></dd>
+            <dd>{{ availableDrones() }}</dd>
           </div>
         </dl>
       </section>
@@ -49,8 +49,8 @@ import { StripSkeleton } from '../shared/strip-skeleton';
       }
 
       @if (overdue().length > 0) {
-        <section class="today-list" id="today-overdue-list" aria-labelledby="today-overdue">
-          <h2 id="today-overdue" tabindex="-1">{{ i18n.t('loans.overdue') }}</h2>
+        <section class="today-list" aria-labelledby="today-overdue">
+          <h2 id="today-overdue">{{ i18n.t('loans.overdue') }}</h2>
           <ul>
             @for (loan of overdue(); track loan.id) {
               <li class="today-item overdue-item" [attr.data-loan]="loan.id">
@@ -67,8 +67,8 @@ import { StripSkeleton } from '../shared/strip-skeleton';
       }
 
       @if (dueToday().length > 0) {
-        <section class="today-list" id="today-due-list" aria-labelledby="today-due">
-          <h2 id="today-due" tabindex="-1">{{ i18n.t('loans.dueToday') }}</h2>
+        <section class="today-list" aria-labelledby="today-due">
+          <h2 id="today-due">{{ i18n.t('loans.dueToday') }}</h2>
           <ul>
             @for (loan of dueToday(); track loan.id) {
               <li class="today-item due-today-item" [attr.data-loan]="loan.id">
@@ -114,7 +114,6 @@ import { StripSkeleton } from '../shared/strip-skeleton';
 })
 export class TodayPage implements OnInit {
   private readonly api = inject(ApiService);
-  private readonly document = inject(DOCUMENT);
   protected readonly i18n = inject(I18nService);
 
   protected readonly loading = signal(true);
@@ -137,14 +136,6 @@ export class TodayPage implements OnInit {
       .sort((a, b) => (b.daysActive ?? 0) - (a.daysActive ?? 0)),
   );
   protected readonly availableDrones = computed(() => this.drones().filter((drone) => drone.status === 'Available').length);
-
-  /** A tile jumps to its list further down the page (REQ-045); without that list there is nothing to show. */
-  protected jump(event: Event, id: string): void {
-    event.preventDefault();
-    const target = this.document.getElementById(id);
-    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    target?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
-  }
 
   ngOnInit(): void {
     forkJoin({ loans: this.api.listLoans('Active'), drones: this.api.listDrones(), reservations: this.api.listReservations() }).subscribe({

@@ -29,11 +29,11 @@ Eine Web-Anwendung, mit der Drohnen und ihr Zubehör an Gruppen verliehen werden
 - Eine reservierte Drohne oder Gruppe kommt erst nach dem Stornieren in den Papierkorb.
 
 ### Überblick
-- **Heute** (Startseite): aktive, heute fällige und überfällige Ausleihen, die verfügbaren Drohnen und was heute zu tun ist. Die Kacheln oben leuchten in Ampelfarben, sobald sie etwas zählen, und führen per Klick zur passenden Liste.
+- **Heute** (Startseite): aktive, heute fällige und überfällige Ausleihen, die verfügbaren Drohnen und was heute zu tun ist. Die Kacheln oben leuchten in Ampelfarben, sobald sie etwas zählen.
 - **Historie:** alle zurückgegebenen Ausleihen, durchsuchbar nach Drohne oder Gruppe. Sie lässt sich als CSV-Datei für Excel exportieren (Strichpunkt als Trennzeichen, Umlaute korrekt) oder drucken bzw. als PDF speichern.
 - **Statistik:** Anzahl der Ausleihen, noch aktive Ausleihen und die durchschnittliche Dauer, jeweils seit 1. September, für die letzten 30 Tage oder gesamt. Dazu Balken je Drohne und je Gruppe.
 - Alle Listen lassen sich durchsuchen und per Klick auf den Spaltenkopf sortieren.
-- Nach jeder erfolgreichen Aktion erscheint unten rechts kurz eine Bestätigung, zum Beispiel „TELLO-07 ist an Gruppe Adler ausgeliehen.“
+- Nach jeder erfolgreichen Aktion gleitet unten rechts kurz eine Bestätigung herein und wieder hinaus, zum Beispiel „TELLO-07 ist an Gruppe Adler ausgeliehen.“
 - Auf dem Handy werden alle Tabellen zu Karten.
 - **QR-Etiketten:** Auf der Detailseite jeder Drohne steht ein QR-Code, der sich als Etikett für den Koffer drucken lässt. Mit dem Handy gescannt, öffnet er die Ausleihe mit dieser Drohne schon ausgewählt. Ist die Drohne gerade ausgeliehen, öffnet er direkt ihre Rückgabe.
 

@@ -18,6 +18,11 @@ describe('Toasts', () => {
 
     vi.advanceTimersByTime(ToastService.DURATION_MS);
     fixture.detectChanges();
+    // First it slides out, then it is gone.
+    expect(element.querySelector('.toast')?.classList).toContain('leaving');
+
+    vi.advanceTimersByTime(ToastService.LEAVE_MS);
+    fixture.detectChanges();
     expect(element.querySelector('.toast')).toBeNull();
   });
 
@@ -27,6 +32,7 @@ describe('Toasts', () => {
     fixture.detectChanges();
 
     ((fixture.nativeElement as HTMLElement).querySelector('.toast-close') as HTMLButtonElement).click();
+    vi.advanceTimersByTime(ToastService.LEAVE_MS);
     fixture.detectChanges();
 
     expect((fixture.nativeElement as HTMLElement).querySelector('.toast')).toBeNull();
