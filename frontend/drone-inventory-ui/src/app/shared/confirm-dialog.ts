@@ -13,6 +13,7 @@ import { afterNextRender, Component, ElementRef, input, output, viewChild } from
     <div
       #dialog
       class="dialog"
+      [class.dialog-danger]="tone() === 'danger'"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
@@ -33,6 +34,8 @@ export class ConfirmDialog {
   readonly text = input.required<string>();
   readonly confirmLabel = input.required<string>();
   readonly cancelLabel = input.required<string>();
+  /** "danger" for what cannot be undone: a red warning stripe and a red confirm button (REQ-050). */
+  readonly tone = input<'normal' | 'danger'>('normal');
 
   readonly confirmed = output<void>();
   readonly cancelled = output<void>();

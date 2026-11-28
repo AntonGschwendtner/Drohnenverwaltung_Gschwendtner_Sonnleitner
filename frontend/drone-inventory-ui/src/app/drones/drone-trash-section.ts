@@ -78,6 +78,7 @@ import { EmptyState } from '../shared/empty-state';
 
     @if (pendingPermanent(); as drone) {
       <app-confirm-dialog
+        tone="danger"
         [heading]="i18n.t('trash.permanentTitle', { name: drone.name })"
         [text]="i18n.t('trash.permanentTextDrone', { name: drone.name })"
         [confirmLabel]="history() === 'keep' ? i18n.t('trash.confirmKeep') : i18n.t('trash.confirmAll')"
@@ -101,6 +102,7 @@ import { EmptyState } from '../shared/empty-state';
 
     @if (pendingEmpty()) {
       <app-confirm-dialog
+        tone="danger"
         [heading]="i18n.t('trash.emptyTitle')"
         [text]="i18n.t('trash.emptyTextDrones', { count: '' + drones().length })"
         [confirmLabel]="history() === 'keep' ? i18n.t('trash.confirmKeep') : i18n.t('trash.confirmAll')"

@@ -27,7 +27,7 @@ import { StripSkeleton } from '../shared/strip-skeleton';
     } @else if (errorMessage(); as message) {
       <p class="error" role="alert">{{ message }}</p>
     } @else if (loans().length === 0) {
-      <app-empty-state>{{ i18n.t('history.empty') }}</app-empty-state>
+      <app-empty-state art="drone">{{ i18n.t('history.empty') }}</app-empty-state>
     } @else {
       <div class="list-tools">
         <app-search-field [label]="i18n.t('search.label')" [placeholder]="i18n.t('history.searchHint')" [(value)]="search" />
@@ -92,6 +92,7 @@ import { StripSkeleton } from '../shared/strip-skeleton';
     }
     @if (confirmingDelete()) {
       <app-confirm-dialog
+        tone="danger"
         [heading]="i18n.t('history.deleteTitle')"
         [text]="i18n.t('history.deleteText', { count: '' + loans().length })"
         [confirmLabel]="i18n.t('history.delete')"

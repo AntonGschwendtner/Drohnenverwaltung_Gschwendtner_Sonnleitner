@@ -8,7 +8,7 @@ Eine Web-Anwendung, mit der Drohnen und ihr Zubehör an Gruppen verliehen werden
 - Drohnen mit Namen und Beschreibung anlegen, zum Beispiel mit der WLAN-SSID oder bekannten Mängeln. Der Status (**Available**, **Loaned** oder **Defective**) ergibt sich automatisch aus Ausleihen und Schäden und wird nie von Hand gesetzt.
 - Gruppen anlegen und ihre Mitglieder mit Namen festhalten, einschließlich eines Gruppenleiters. Die Suche findet Gruppen auch über ihre Mitglieder.
 - Drohnen und Gruppen direkt in der Liste bearbeiten.
-- Eine Detailseite für jede Drohne und jede Gruppe mit der aktiven Ausleihe, allen früheren Ausleihen und der Schadens-Historie.
+- Eine Detailseite für jede Drohne und jede Gruppe mit der aktiven Ausleihe, allen früheren Ausleihen und der Schadens-Historie. Bei Drohnen zeigt ein **Zeitstrahl** alle Ausleihen als farbige Balken je Gruppe und Schäden als rote Markierungen.
 - **Papierkorb:** Gelöschte Drohnen und Gruppen landen zuerst im Papierkorb. Dort lassen sie sich wiederherstellen, einzeln endgültig löschen oder mit „Papierkorb leeren“ alle auf einmal entfernen. Dabei entscheidet man, ob ihre Ausleihen in der Historie bleiben.
 
 ### Ausleihen und Rückgabe
@@ -35,6 +35,7 @@ Eine Web-Anwendung, mit der Drohnen und ihr Zubehör an Gruppen verliehen werden
 - Alle Listen lassen sich durchsuchen und per Klick auf den Spaltenkopf sortieren.
 - Nach jeder erfolgreichen Aktion gleitet unten rechts kurz eine Bestätigung herein und wieder hinaus, zum Beispiel „TELLO-07 ist an Gruppe Adler ausgeliehen.“
 - Auf dem Handy werden alle Tabellen zu Karten.
+- Leere Listen zeigen eine schwebende Drohne und den ersten Schritt, beim Laden dreht sich ein Radar, die Status-Lichter bewegen sich leicht, und alles, was sich nicht rückgängig machen lässt, fragt mit rotem Warnstreifen nach.
 - **QR-Etiketten:** Auf der Detailseite jeder Drohne steht ein QR-Code, der sich als Etikett für den Koffer drucken lässt. Mit dem Handy gescannt, öffnet er die Ausleihe mit dieser Drohne schon ausgewählt. Ist die Drohne gerade ausgeliehen, öffnet er direkt ihre Rückgabe.
 
 ### Einstellungen
@@ -244,7 +245,7 @@ Einen 409 gibt es in diesen Fällen:
 |---|---|
 | [docs/requirements.md](docs/requirements.md) | Anforderungen mit Szenarien und Entscheidungen |
 | [docs/domain-model.md](docs/domain-model.md) | Begriffe und Datenmodell |
-| [openspec/specs](openspec/specs) | Geltende Specs: `drone`, `student-group`, `loan`, `reservation`, `lending-statistics`, `today`, `settings`, `deployment` |
+| [openspec/specs](openspec/specs) | Geltende Specs: `drone`, `student-group`, `loan`, `reservation`, `lending-statistics`, `today`, `settings`, `deployment`, `interface` |
 | [openspec/changes](openspec/changes) | Archivierte Changes mit Proposal, Specs, Design und Tasks |
 | [AGENTS.md](AGENTS.md) | Regeln für die Arbeit im Projekt |
 

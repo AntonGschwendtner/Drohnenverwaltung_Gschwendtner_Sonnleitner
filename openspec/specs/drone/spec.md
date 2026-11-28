@@ -320,3 +320,11 @@ The system SHALL keep every reported defect of a drone as an entry of its damage
 - **GIVEN** "Group 3" reported a defect for "TELLO-07"
 - **WHEN** "Group 3" is deleted for good
 - **THEN** the damage history of "TELLO-07" still shows "Group 3" as the reporting group
+
+### Requirement: Drone timeline
+The detail page of a drone SHALL show its loans and damage reports on a timeline (REQ-051): every loan is a bar from the loan to the return in the colour of its student group, an active loan runs to today in stripes, and every damage report is a red mark on its day; an open one blinks. A legend names the groups. A drone without loans and damage reports SHALL show no timeline.
+
+#### Scenario: Drone with two loans and one damage report
+- **GIVEN** "TELLO-07" was loaned to "Group 3" and is now loaned to "Group 4", and "Group 4" reported a damage
+- **WHEN** the detail page of "TELLO-07" is opened
+- **THEN** the timeline shows a bar for "Group 3", a striped bar for "Group 4" up to today and a red mark on the day of the report

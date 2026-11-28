@@ -62,7 +62,7 @@ import { StripSkeleton } from '../shared/strip-skeleton';
       } @else if (loadErrorMessage(); as message) {
         <p class="error" role="alert">{{ message }}</p>
       } @else if (reservations().length === 0) {
-        <app-empty-state>{{ i18n.t('reservations.empty') }}</app-empty-state>
+        <app-empty-state art="drone">{{ i18n.t('reservations.empty') }}</app-empty-state>
       } @else {
         @if (listErrorMessage(); as message) {
           <p class="error" role="alert">{{ message }}</p>

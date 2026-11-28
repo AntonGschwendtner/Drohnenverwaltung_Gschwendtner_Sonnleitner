@@ -3,11 +3,12 @@ import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, forkJoin, map, Observable, of, switchMap, tap } from 'rxjs';
-import { ApiService, Drone, Loan, readErrorMessage, StudentGroup } from '../api.service';
+import { ApiService, DefectReport, Drone, Loan, readErrorMessage, StudentGroup } from '../api.service';
 import { I18nService } from '../i18n.service';
 import { ToastService } from '../shared/toast.service';
 import { ConfirmDialog } from '../shared/confirm-dialog';
 import { DefectHistory } from '../shared/defect-history';
+import { LoanTimeline } from './loan-timeline';
 import { EmptyState } from '../shared/empty-state';
 import { PageHead } from '../shared/page-head';
 import { QrCode } from '../shared/qr-code';
@@ -19,7 +20,7 @@ import { StripSkeleton } from '../shared/strip-skeleton';
  */
 @Component({
   selector: 'app-drone-detail-page',
-  imports: [ConfirmDialog, DatePipe, DefectHistory, EmptyState, PageHead, QrCode, RouterLink, StripSkeleton],
+  imports: [ConfirmDialog, DatePipe, DefectHistory, EmptyState, LoanTimeline, PageHead, QrCode, RouterLink, StripSkeleton],
   template: `
     <a class="back-link" routerLink="/drones">{{ i18n.t('drones.back') }}</a>
 
@@ -153,6 +154,8 @@ import { StripSkeleton } from '../shared/strip-skeleton';
         }
       </section>
 
+      <app-loan-timeline [loans]="loans()" [defects]="defectReports()" />
+
       <section aria-labelledby="drone-history">
         <h2 id="drone-history">{{ i18n.t('nav.history') }}</h2>
         @if (returnedLoans().length === 0) {
@@ -189,7 +192,7 @@ import { StripSkeleton } from '../shared/strip-skeleton';
         }
       </section>
 
-      <app-defect-history for="drone" [id]="drone.id" [version]="defectVersion()" />
+      <app-defect-history for="drone" [id]="drone.id" [version]="defectVersion()" (loaded)="defectReports.set($event)" />
     }
   `,
 })
@@ -289,6 +292,8 @@ export class DroneDetailPage implements OnInit {
     });
   }
   protected readonly loans = signal<Loan[]>([]);
+  /** The damage reports, as the damage history below loaded them, for the timeline (REQ-051). */
+  protected readonly defectReports = signal<DefectReport[]>([]);
   protected readonly loading = signal(true);
   protected readonly errorMessage = signal<string | null>(null);
 
