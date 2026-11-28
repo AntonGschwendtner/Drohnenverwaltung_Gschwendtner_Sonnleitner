@@ -288,7 +288,7 @@ const DRONE_VIEW_KEY = 'drone-inventory.drone-view';
       />
     }
 
-    <app-drone-trash-section (restored)="loadDrones()" />
+    <app-drone-trash-section [view]="view()" (restored)="loadDrones()" />
 
     @if (pendingDelete(); as drone) {
       <app-confirm-dialog

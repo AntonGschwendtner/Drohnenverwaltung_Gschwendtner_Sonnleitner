@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { ApiService, Drone, readErrorMessage, TrashedDrone } from '../api.service';
 import { I18nService } from '../i18n.service';
@@ -38,6 +38,27 @@ import { EmptyState } from '../shared/empty-state';
             <p class="trash-loading">{{ i18n.t('trash.loading') }}</p>
           } @else if (drones().length === 0) {
             <app-empty-state>{{ i18n.t('trash.empty') }}</app-empty-state>
+          } @else if (view() === 'tiles') {
+            <ul class="drone-tiles trash-tiles">
+              @for (drone of drones(); track drone.id; let index = $index) {
+                <li class="drone-tile tile-trashed" [attr.data-trashed-drone]="drone.id" [style.animation-delay.ms]="index * 40">
+                  <div class="drone-tile-head">
+                    <span class="drone-tile-bay">{{ (index + 1).toString().padStart(2, '0') }}</span>
+                    <span class="trash-tile-date">{{ i18n.t('trash.deletedOn') }} {{ drone.deletedAt | date: 'dd.MM.yyyy' }}</span>
+                  </div>
+                  <span class="drone-tile-name">{{ drone.name }}</span>
+                  <p class="drone-tile-desc">{{ i18n.t('trash.loans') }}: {{ drone.loanCount }}</p>
+                  <div class="drone-tile-actions">
+                    <button type="button" class="quiet restore" (click)="restore(drone)" [disabled]="busyId() !== null" [class.busy]="busyId() === drone.id">
+                      {{ i18n.t('trash.restore') }}<span class="visually-hidden"> {{ drone.name }}</span>
+                    </button>
+                    <button type="button" class="quiet delete-permanently" (click)="askPermanent(drone, $event)" [disabled]="busyId() !== null">
+                      {{ i18n.t('trash.deletePermanently') }}<span class="visually-hidden"> {{ drone.name }}</span>
+                    </button>
+                  </div>
+                </li>
+              }
+            </ul>
           } @else {
             <table>
               <thead>
@@ -66,6 +87,8 @@ import { EmptyState } from '../shared/empty-state';
                 }
               </tbody>
             </table>
+          }
+          @if (!loading() && drones().length > 0) {
             <div class="trash-footer">
               <button type="button" class="quiet empty-trash" (click)="askEmpty($event)" [disabled]="busyId() !== null">
                 {{ i18n.t('trash.emptyAll') }}
@@ -132,6 +155,8 @@ export class DroneTrashSection {
 
   /** A drone came back from the trash; the page shows it in its list again. */
   readonly restored = output<Drone>();
+  /** List or tiles, as chosen on the drone page (REQ-052). */
+  readonly view = input<'list' | 'tiles'>('list');
 
   protected readonly open = signal(false);
   protected readonly loading = signal(false);
