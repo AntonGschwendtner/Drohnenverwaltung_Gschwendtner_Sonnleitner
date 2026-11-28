@@ -1,10 +1,11 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiService, Drone, Loan, readErrorMessage, ReturnLoanRequest, StudentGroup } from '../api.service';
 import { I18nService } from '../i18n.service';
+import { ToastService } from '../shared/toast.service';
 import { ConfirmDialog } from '../shared/confirm-dialog';
 import { EmptyState } from '../shared/empty-state';
 import { PageHead } from '../shared/page-head';
@@ -31,9 +32,6 @@ import { StripSkeleton } from '../shared/strip-skeleton';
       }
       @if (saveErrorMessage(); as message) {
         <p class="error" role="alert">{{ message }}</p>
-      }
-      @if (savedMessage(); as message) {
-        <p class="saved" role="status">{{ message }}</p>
       }
       @if (preselectHint(); as hint) {
         <p class="error" role="alert">{{ hint }}</p>
@@ -215,7 +213,7 @@ export class LoansPage implements OnInit {
   protected readonly studentGroups = signal<StudentGroup[]>([]);
   protected readonly loadErrorMessage = signal<string | null>(null);
   protected readonly saveErrorMessage = signal<string | null>(null);
-  protected readonly savedMessage = signal<string | null>(null);
+  private readonly toast = inject(ToastService);
   protected readonly saving = signal(false);
   protected readonly activeLoans = signal<Loan[]>([]);
   /** Sorting by a column header (REQ-020); without a choice the newest loan stays first. */
@@ -288,6 +286,10 @@ export class LoansPage implements OnInit {
       return this.i18n.t('loans.preselectUnknown');
     }
     if (drone.status === 'Loaned') {
+      // The return dialog opens by itself and says everything; a hint is needed only without the loan.
+      if (this.qrReturnOpened()) {
+        return null;
+      }
       const group = this.activeLoans().find((loan) => loan.droneId === id)?.studentGroupName;
       return group
         ? this.i18n.t('loans.preselectLoaned', { drone: drone.name, group })
@@ -311,6 +313,23 @@ export class LoansPage implements OnInit {
     }
   }
 
+  /**
+   * A QR code of a loaned drone opens its return right away (REQ-046): scan the case, check the parts, confirm.
+   * It happens once, as soon as the drones and the active loans are there.
+   */
+  private readonly qrReturnOpened = signal(false);
+  private readonly openReturnFromQr = effect(() => {
+    const id = this.requestedDroneId();
+    const drone = this.drones().find((candidate) => candidate.id === id);
+    const loan = this.activeLoans().find((candidate) => candidate.droneId === id);
+    if (untracked(this.qrReturnOpened) || id === null || drone?.status !== 'Loaned' || !loan) {
+      return;
+    }
+
+    this.qrReturnOpened.set(true);
+    untracked(() => this.openReturn(loan, null));
+  });
+
   /** The loan waiting for the answer of the confirmation dialog (REQ-013). */
   protected readonly pendingReturn = signal<Loan | null>(null);
   private returnTrigger: HTMLElement | null = null;
@@ -320,7 +339,11 @@ export class LoansPage implements OnInit {
       return;
     }
 
-    this.returnTrigger = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+    this.openReturn(loan, event.currentTarget instanceof HTMLElement ? event.currentTarget : null);
+  }
+
+  private openReturn(loan: Loan, trigger: HTMLElement | null): void {
+    this.returnTrigger = trigger;
     // The dialog suggests the loaned quantities; the user corrects what is missing (REQ-023).
     this.returnedBatteries.set(loan.batteries);
     this.returnedPropellers.set(loan.propellers);
@@ -367,12 +390,11 @@ export class LoansPage implements OnInit {
 
     this.returningId.set(loan.id);
     this.returnErrorMessage.set(null);
-    this.savedMessage.set(null);
 
     this.api.returnLoan(loan.id, request).subscribe({
       next: (returnedLoan) => {
         this.returningId.set(null);
-        this.savedMessage.set(this.i18n.t('loans.returned', { drone: returnedLoan.droneName }));
+        this.toast.show(this.i18n.t('loans.returned', { drone: returnedLoan.droneName }));
         this.loadActiveLoans();
         this.loadChoices();
       },
@@ -393,7 +415,6 @@ export class LoansPage implements OnInit {
     const value = this.form.getRawValue();
     this.saving.set(true);
     this.saveErrorMessage.set(null);
-    this.savedMessage.set(null);
 
     this.api
       .createLoan({
@@ -409,7 +430,7 @@ export class LoansPage implements OnInit {
       .subscribe({
         next: (loan) => {
           this.saving.set(false);
-          this.savedMessage.set(this.i18n.t('loans.saved', { drone: loan.droneName, group: loan.studentGroupName }));
+          this.toast.show(this.i18n.t('loans.saved', { drone: loan.droneName, group: loan.studentGroupName }));
           // The QR code has done its job; its hint would now only confuse.
           this.requestedDroneId.set(null);
           this.form.reset({ droneId: null, studentGroupId: null, batteries: 0, propellers: 0, dueDate: '', note: '' });

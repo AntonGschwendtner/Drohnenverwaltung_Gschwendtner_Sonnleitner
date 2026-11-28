@@ -3,6 +3,7 @@ import { Component, computed, inject, output, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { ApiService, readErrorMessage, StudentGroup, TrashedStudentGroup } from '../api.service';
 import { I18nService } from '../i18n.service';
+import { ToastService } from '../shared/toast.service';
 import { ConfirmDialog } from '../shared/confirm-dialog';
 import { EmptyState } from '../shared/empty-state';
 
@@ -126,6 +127,7 @@ import { EmptyState } from '../shared/empty-state';
 })
 export class TrashSection {
   private readonly api = inject(ApiService);
+  private readonly toast = inject(ToastService);
   protected readonly i18n = inject(I18nService);
 
   /** A group came back from the trash; the page shows it in its list again. */
@@ -200,6 +202,7 @@ export class TrashSection {
     this.errorMessage.set(null);
     this.api.deleteStudentGroupPermanently(group.id, this.history()).subscribe({
       next: () => {
+        this.toast.show(this.i18n.t('toast.deleted', { name: group.name }));
         this.busyId.set(null);
         this.groups.update((groups) => groups.filter((candidate) => candidate.id !== group.id));
       },
@@ -232,7 +235,8 @@ export class TrashSection {
     this.busyId.set(-1);
     this.errorMessage.set(null);
     this.api.emptyStudentGroupTrash(this.history()).subscribe({
-      next: () => {
+      next: (result) => {
+        this.toast.show(this.i18n.t('toast.trashEmptied', { count: '' + result.deleted }));
         this.busyId.set(null);
         this.reload();
       },
@@ -252,6 +256,7 @@ export class TrashSection {
     this.errorMessage.set(null);
     this.api.restoreStudentGroup(group.id).subscribe({
       next: (restored) => {
+        this.toast.show(this.i18n.t('toast.restored', { name: restored.name }));
         this.busyId.set(null);
         this.groups.update((groups) => groups.filter((candidate) => candidate.id !== group.id));
         this.restored.emit(restored);

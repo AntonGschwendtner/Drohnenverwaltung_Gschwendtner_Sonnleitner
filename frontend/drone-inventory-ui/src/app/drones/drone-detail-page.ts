@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, forkJoin, map, Observable, of, switchMap, tap } from 'rxjs';
 import { ApiService, Drone, Loan, readErrorMessage, StudentGroup } from '../api.service';
 import { I18nService } from '../i18n.service';
+import { ToastService } from '../shared/toast.service';
 import { ConfirmDialog } from '../shared/confirm-dialog';
 import { DefectHistory } from '../shared/defect-history';
 import { EmptyState } from '../shared/empty-state';
@@ -194,6 +195,7 @@ import { StripSkeleton } from '../shared/strip-skeleton';
 })
 export class DroneDetailPage implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly toast = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
   protected readonly i18n = inject(I18nService);
   protected readonly statusKey = statusKey;
@@ -240,20 +242,24 @@ export class DroneDetailPage implements OnInit {
   protected confirmDefect(drone: Drone): void {
     this.pendingDefect.set(false);
     this.defectTrigger = null;
-    this.runDefectAction(this.api.reportDefect(drone.id, this.defectDescription(), this.defectGroupId()));
+    this.runDefectAction(
+      this.api.reportDefect(drone.id, this.defectDescription(), this.defectGroupId()),
+      this.i18n.t('toast.defectReported', { name: drone.name }),
+    );
   }
 
   protected confirmRepair(drone: Drone): void {
     this.pendingRepair.set(false);
     this.defectTrigger = null;
-    this.runDefectAction(this.api.repairDrone(drone.id));
+    this.runDefectAction(this.api.repairDrone(drone.id), this.i18n.t('toast.repaired', { name: drone.name }));
   }
 
-  private runDefectAction(request: Observable<Drone>): void {
+  private runDefectAction(request: Observable<Drone>, success: string): void {
     this.defectBusy.set(true);
     request.subscribe({
       next: (changed) => {
         this.defectBusy.set(false);
+        this.toast.show(success);
         this.drone.set(changed);
         this.defectVersion.update((version) => version + 1);
       },

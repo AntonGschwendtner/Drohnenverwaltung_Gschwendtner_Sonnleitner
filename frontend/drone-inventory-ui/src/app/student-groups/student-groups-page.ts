@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService, readErrorMessage, StudentGroup } from '../api.service';
 import { I18nService } from '../i18n.service';
+import { ToastService } from '../shared/toast.service';
 import { ConfirmDialog } from '../shared/confirm-dialog';
 import { EmptyState } from '../shared/empty-state';
 import { PageHead } from '../shared/page-head';
@@ -130,6 +131,7 @@ import { TrashSection } from './trash-section';
 })
 export class StudentGroupsPage implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly toast = inject(ToastService);
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   private readonly trash = viewChild.required(TrashSection);
@@ -206,7 +208,8 @@ export class StudentGroupsPage implements OnInit {
     this.saveErrorMessage.set(null);
 
     this.api.createStudentGroup(this.form.getRawValue()).subscribe({
-      next: () => {
+      next: (created) => {
+        this.toast.show(this.i18n.t('toast.created', { name: created.name }));
         this.saving.set(false);
         this.form.reset();
         this.loadStudentGroups();
@@ -247,7 +250,8 @@ export class StudentGroupsPage implements OnInit {
     this.listErrorMessage.set(null);
 
     this.api.updateStudentGroup(studentGroup.id, this.editForm.getRawValue()).subscribe({
-      next: () => {
+      next: (updated) => {
+        this.toast.show(this.i18n.t('toast.saved', { name: updated.name }));
         this.busyId.set(null);
         this.editingId.set(null);
         this.loadStudentGroups();
@@ -308,6 +312,7 @@ export class StudentGroupsPage implements OnInit {
 
     this.api.deleteStudentGroup(studentGroup.id).subscribe({
       next: () => {
+        this.toast.show(this.i18n.t('toast.trashed', { name: studentGroup.name }));
         this.busyId.set(null);
         this.loadStudentGroups();
         this.trash().reload();

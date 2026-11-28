@@ -4,9 +4,10 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { I18nService } from './i18n.service';
 import { SettingsDialog } from './settings/settings-dialog';
 import { ThemeService } from './theme.service';
+import { Toasts } from './shared/toasts';
 
 @Component({
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, SettingsDialog],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, SettingsDialog, Toasts],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',

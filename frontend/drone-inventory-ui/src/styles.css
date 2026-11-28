@@ -2484,6 +2484,21 @@ td button.busy::after {
     text-align: right;
   }
 
+  /* A note under a value gets its own line, so names like TELLO-01 never break in two. */
+  main td[data-label] {
+    flex-wrap: wrap;
+  }
+
+  main td[data-label] > a {
+    white-space: nowrap;
+  }
+
+  main td[data-label] > .strip-note {
+    flex-basis: 100%;
+    max-width: none;
+    margin-top: 0;
+  }
+
   main td[data-label]::before {
     content: attr(data-label);
     font-size: 0.68rem;
@@ -2525,4 +2540,126 @@ td button.busy::after {
   .skeleton-strip {
     gap: 1rem;
   }
+}
+
+/* ───────────── Success messages after an action (REQ-044) ───────────── */
+
+.toasts {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: min(24rem, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.6rem 0.75rem 0.9rem;
+  background: var(--panel);
+  border: 2px solid var(--edge);
+  border-left: 10px solid var(--available);
+  box-shadow: 5px 5px 0 var(--hard);
+  color: var(--ink);
+  pointer-events: auto;
+  animation: toast-in 0.25s var(--ease) both;
+}
+
+.toast-mark {
+  font-weight: 700;
+  color: var(--available);
+}
+
+.toast-text {
+  flex: 1;
+  font-weight: 600;
+}
+
+.toast-close {
+  min-height: auto;
+  padding: 0.1rem 0.5rem;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--muted);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@media (max-width: 640px) {
+  .toasts {
+    right: 1rem;
+    bottom: 1rem;
+    left: 1rem;
+    width: auto;
+  }
+}
+
+@media print {
+  .toasts {
+    display: none;
+  }
+}
+
+/* ───────────── Today as a traffic light: every tile is a link (REQ-045) ───────────── */
+
+.overview-tile:has(.tile-link) {
+  transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+
+/* The number is the link; its ::after stretches over the whole tile, so the tile is one big target. */
+.tile-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.tile-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.tile-link:focus-visible {
+  outline: none;
+}
+
+.overview-tile:has(.tile-link:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.overview-tile:has(.tile-link):hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 var(--hard);
+}
+
+/* A small arrow says that the tile leads somewhere. */
+.overview-tile:has(.tile-link)::after {
+  content: '→';
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.7rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* A tile with something in it lights up in its color, an empty one stays calm. */
+.overview-tile.is-hot:has(.tile-link) {
+  background: color-mix(in srgb, var(--tile) 12%, var(--panel));
+}
+
+.overview-tile:not(.is-hot):has(.tile-link) dd {
+  color: var(--muted);
 }

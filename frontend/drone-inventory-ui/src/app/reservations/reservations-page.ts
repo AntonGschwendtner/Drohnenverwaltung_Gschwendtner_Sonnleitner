@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { ApiService, Drone, readErrorMessage, Reservation, StudentGroup } from '../api.service';
 import { I18nService } from '../i18n.service';
+import { ToastService } from '../shared/toast.service';
 import { ConfirmDialog } from '../shared/confirm-dialog';
 import { EmptyState } from '../shared/empty-state';
 import { PageHead } from '../shared/page-head';
@@ -25,9 +26,6 @@ import { StripSkeleton } from '../shared/strip-skeleton';
 
       @if (saveErrorMessage(); as message) {
         <p class="error" role="alert">{{ message }}</p>
-      }
-      @if (savedMessage(); as message) {
-        <p class="saved" role="status">{{ message }}</p>
       }
 
       <form [formGroup]="form" (ngSubmit)="reserve()">
@@ -140,7 +138,7 @@ export class ReservationsPage implements OnInit {
   protected readonly loadErrorMessage = signal<string | null>(null);
   protected readonly saveErrorMessage = signal<string | null>(null);
   protected readonly listErrorMessage = signal<string | null>(null);
-  protected readonly savedMessage = signal<string | null>(null);
+  private readonly toast = inject(ToastService);
   protected readonly pendingCancel = signal<Reservation | null>(null);
   private cancelTrigger: HTMLElement | null = null;
 
@@ -175,11 +173,10 @@ export class ReservationsPage implements OnInit {
     const value = this.form.getRawValue();
     this.saving.set(true);
     this.saveErrorMessage.set(null);
-    this.savedMessage.set(null);
     this.api.createReservation({ droneId: value.droneId, studentGroupId: value.studentGroupId, date: value.date || null }).subscribe({
       next: (reservation) => {
         this.saving.set(false);
-        this.savedMessage.set(this.i18n.t('reservations.saved', { drone: reservation.droneName, group: reservation.studentGroupName }));
+        this.toast.show(this.i18n.t('reservations.saved', { drone: reservation.droneName, group: reservation.studentGroupName }));
         this.form.reset({ droneId: null, studentGroupId: null, date: this.today });
         this.loadReservations();
       },

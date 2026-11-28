@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { ApiService, Drone, DroneStatus, readErrorMessage, StudentGroup } from '../api.service';
 import { I18nService } from '../i18n.service';
+import { ToastService } from '../shared/toast.service';
 import { ConfirmDialog } from '../shared/confirm-dialog';
 import { EmptyState } from '../shared/empty-state';
 import { PageHead } from '../shared/page-head';
@@ -221,6 +222,7 @@ import { DroneTrashSection } from './drone-trash-section';
 })
 export class DronesPage implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly toast = inject(ToastService);
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   private readonly trash = viewChild.required(DroneTrashSection);
@@ -327,8 +329,9 @@ export class DronesPage implements OnInit {
     this.saveErrorMessage.set(null);
 
     this.api.createDrone(this.form.getRawValue()).subscribe({
-      next: () => {
+      next: (created) => {
         this.saving.set(false);
+        this.toast.show(this.i18n.t('toast.created', { name: created.name }));
         this.form.reset();
         this.loadDrones();
       },
@@ -368,8 +371,9 @@ export class DronesPage implements OnInit {
     this.listErrorMessage.set(null);
 
     this.api.updateDrone(drone.id, this.editForm.getRawValue()).subscribe({
-      next: () => {
+      next: (updated) => {
         this.busyId.set(null);
+        this.toast.show(this.i18n.t('toast.saved', { name: updated.name }));
         this.editingId.set(null);
         this.loadDrones();
         this.focusAfterRender(`[data-drone="${drone.id}"] button.edit`);
@@ -411,6 +415,7 @@ export class DronesPage implements OnInit {
     this.api.deleteDrone(drone.id).subscribe({
       next: () => {
         this.busyId.set(null);
+        this.toast.show(this.i18n.t('toast.trashed', { name: drone.name }));
         this.loadDrones();
         this.trash().reload();
       },
@@ -448,7 +453,11 @@ export class DronesPage implements OnInit {
     this.pendingDefect.set(null);
     this.dialogTrigger = null;
     if (drone) {
-      this.runOnDrone(drone, this.api.reportDefect(drone.id, this.defectDescription(), this.defectGroupId()));
+      this.runOnDrone(
+        drone,
+        this.api.reportDefect(drone.id, this.defectDescription(), this.defectGroupId()),
+        this.i18n.t('toast.defectReported', { name: drone.name }),
+      );
     }
   }
 
@@ -457,16 +466,17 @@ export class DronesPage implements OnInit {
     this.pendingRepair.set(null);
     this.dialogTrigger = null;
     if (drone) {
-      this.runOnDrone(drone, this.api.repairDrone(drone.id));
+      this.runOnDrone(drone, this.api.repairDrone(drone.id), this.i18n.t('toast.repaired', { name: drone.name }));
     }
   }
 
-  private runOnDrone(drone: Drone, request: Observable<Drone>): void {
+  private runOnDrone(drone: Drone, request: Observable<Drone>, success: string): void {
     this.busyId.set(drone.id);
     this.listErrorMessage.set(null);
     request.subscribe({
       next: () => {
         this.busyId.set(null);
+        this.toast.show(success);
         this.loadDrones();
       },
       error: (error: unknown) => {

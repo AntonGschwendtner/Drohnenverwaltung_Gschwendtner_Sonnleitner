@@ -133,4 +133,24 @@ describe('TodayPage', () => {
     expect(drones.cancelled).toBe(true);
     expect(reservations.cancelled).toBe(true);
   });
+
+  /** Today as a traffic light (REQ-045). */
+  it('Tiles light up when they count something and lead to their list', async () => {
+    const element = await open([{ ...base, id: 1, dueDate: '2026-08-18', isOverdue: true, daysOverdue: 1 }]);
+    const tiles = Array.from(element.querySelectorAll<HTMLElement>('.overview-tile'));
+    const byLabel = (label: string) => tiles.find((candidate) => candidate.querySelector('dt')?.textContent?.trim() === label)!;
+
+    expect(byLabel('Overdue').classList).toContain('is-hot');
+    expect(byLabel('Due today').classList).not.toContain('is-hot');
+    expect(byLabel('Active loans').querySelector('a')?.getAttribute('href')).toBe('/loans');
+    expect(byLabel('Available drones').querySelector('a')?.getAttribute('href')).toBe('/drones');
+
+    const section = element.querySelector('#today-overdue-list') as HTMLElement;
+    const scroll = vi.fn();
+    section.scrollIntoView = scroll;
+    (byLabel('Overdue').querySelector('a') as HTMLAnchorElement).click();
+
+    expect(scroll).toHaveBeenCalled();
+    expect(document.activeElement?.id).toBe('today-overdue');
+  });
 });

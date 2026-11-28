@@ -1,3 +1,4 @@
+import { ToastService } from '../shared/toast.service';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -115,7 +116,7 @@ describe('LoansPage loan form', () => {
     respondToActiveLoans();
     await settle();
 
-    expect(element().querySelector('[role="status"]')?.textContent).toContain('TELLO-07 is loaned to Group 3.');
+    expect(TestBed.inject(ToastService).toasts().map((toast) => toast.text).join(' ')).toContain('TELLO-07 is loaned to Group 3.');
     expect((element().querySelector('input[name="batteries"]') as HTMLInputElement).value).toBe('0');
   });
 
