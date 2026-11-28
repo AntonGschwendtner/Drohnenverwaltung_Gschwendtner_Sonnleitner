@@ -93,8 +93,24 @@ const DRONE_VIEW_KEY = 'drone-inventory.drone-view';
           }
         </div>
         <div class="segmented view-toggle" role="group" [attr.aria-label]="i18n.t('drones.viewLabel')">
-          <button type="button" class="view-list" [attr.aria-pressed]="view() === 'list'" (click)="setView('list')">{{ i18n.t('drones.viewList') }}</button>
-          <button type="button" class="view-tiles" [attr.aria-pressed]="view() === 'tiles'" (click)="setView('tiles')">{{ i18n.t('drones.viewTiles') }}</button>
+          <button type="button" class="view-list" [attr.aria-pressed]="view() === 'list'" (click)="setView('list')" [attr.aria-label]="i18n.t('drones.viewList')" [title]="i18n.t('drones.viewList')">
+            <svg class="view-icon" viewBox="0 0 20 20" aria-hidden="true">
+              <rect x="2" y="3" width="3" height="3" />
+              <rect x="2" y="8.5" width="3" height="3" />
+              <rect x="2" y="14" width="3" height="3" />
+              <line x1="7.5" y1="4.5" x2="18" y2="4.5" />
+              <line x1="7.5" y1="10" x2="18" y2="10" />
+              <line x1="7.5" y1="15.5" x2="18" y2="15.5" />
+            </svg>
+          </button>
+          <button type="button" class="view-tiles" [attr.aria-pressed]="view() === 'tiles'" (click)="setView('tiles')" [attr.aria-label]="i18n.t('drones.viewTiles')" [title]="i18n.t('drones.viewTiles')">
+            <svg class="view-icon" viewBox="0 0 20 20" aria-hidden="true">
+              <rect x="2" y="2" width="6.5" height="6.5" />
+              <rect x="11.5" y="2" width="6.5" height="6.5" />
+              <rect x="2" y="11.5" width="6.5" height="6.5" />
+              <rect x="11.5" y="11.5" width="6.5" height="6.5" />
+            </svg>
+          </button>
         </div>
       </div>
 
