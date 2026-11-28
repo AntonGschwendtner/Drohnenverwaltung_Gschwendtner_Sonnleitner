@@ -286,7 +286,12 @@ The system SHALL reject renaming a drone in the trash and reporting or repairing
 - **THEN** each change is rejected with a message that "TELLO-07" is in the trash
 
 ### Requirement: Drone QR code
-The detail page of a drone SHALL show a QR code with the address of the loan page for this drone, together with the drone name, and SHALL offer to print it as a label (REQ-026).
+The detail page of a drone SHALL show a QR code with the address of the loan page for this drone, together with the drone name, and SHALL offer to print it as a label (REQ-026). When the address of a loaned drone is opened, the loan page SHALL open the return of its active loan right away (REQ-046); an available drone is chosen in the loan form, and for a defective one the page says why it cannot be loaned.
+
+#### Scenario: QR code of a loaned drone
+- **GIVEN** "TELLO-08" is loaned to "Group 3"
+- **WHEN** the address from the QR code of "TELLO-08" is opened
+- **THEN** the return dialog of this loan opens with the loaned quantities
 
 #### Scenario: Show the QR code
 - **GIVEN** the drone "TELLO-07" exists

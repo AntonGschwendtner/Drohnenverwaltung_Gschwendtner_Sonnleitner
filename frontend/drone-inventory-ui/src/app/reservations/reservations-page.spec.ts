@@ -1,3 +1,4 @@
+import { ToastService } from '../shared/toast.service';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -82,7 +83,7 @@ describe('Reservations', () => {
     http.expectOne('/api/reservations').flush([reservation]);
     await settle(fixture);
 
-    expect(element.querySelector('[role="status"]')?.textContent).toContain('TELLO-07 is reserved for Group 3.');
+    expect(TestBed.inject(ToastService).toasts().map((toast) => toast.text).join(' ')).toContain('TELLO-07 is reserved for Group 3.');
     expect(element.querySelector('[data-reservation="5"]')?.textContent).toContain('21.08.2026');
   });
 

@@ -1,3 +1,4 @@
+import { ToastService } from '../shared/toast.service';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -62,11 +63,19 @@ describe('LoansPage opened for one drone', () => {
     expect(element.querySelector('[role="alert"]')).toBeNull();
   });
 
-  it('Loaned drone from a QR code', async () => {
+  it('Loaned drone from a QR code opens its return', async () => {
     const element = await open('/loans?drone=8');
 
     expect(chosenDrone(element)).toBe('Choose a drone');
-    expect(element.querySelector('[role="alert"]')?.textContent).toContain('TELLO-08 is loaned to Group 3 right now.');
+    expect(element.querySelector('[role="alertdialog"]')?.textContent).toContain('Return TELLO-08?');
+    expect(element.querySelector('[role="alert"]')).toBeNull();
+
+    (element.querySelector('[role="alertdialog"] .dialog-confirm') as HTMLButtonElement).click();
+    await harness.fixture.whenStable();
+
+    http.expectOne({ method: 'POST', url: '/api/loans/1/return' }).flush({ ...activeLoan, status: 'Returned', returnDate: '2026-08-21' });
+    http.match((request) => request.method === 'GET').forEach((request) => request.flush([]));
+    expect(TestBed.inject(ToastService).toasts().map((toast) => toast.text).join(' ')).toContain('TELLO-08 is returned.');
   });
 
   it('says that a defective drone cannot be loaned', async () => {
@@ -99,7 +108,7 @@ describe('LoansPage opened for one drone', () => {
     await harness.fixture.whenStable();
     harness.detectChanges();
 
-    expect(element.querySelector('[role="status"]')?.textContent).toContain('TELLO-07');
+    expect(TestBed.inject(ToastService).toasts().map((toast) => toast.text).join(' ')).toContain('TELLO-07');
     expect(element.querySelector('[role="alert"]')).toBeNull();
   });
 

@@ -41,3 +41,18 @@ Switching to another page through the navigation or a link SHALL show the new pa
 - **GIVEN** the drone list is scrolled down
 - **WHEN** "Loans" is chosen in the navigation
 - **THEN** the loan page is shown from its top
+
+### Requirement: Tiles as a traffic light
+Every tile on the today page SHALL lead to what it counts (REQ-045): active loans to the loan page, available drones to the drone list, overdue and due-today loans to their list on the page. A tile that counts more than zero SHALL be tinted in its color: red for overdue, orange for due today, green for available.
+
+#### Scenario: Jump to the overdue loans
+- **GIVEN** one loan is overdue
+- **WHEN** the tile "Overdue" is chosen
+- **THEN** the page scrolls to the list of overdue loans
+
+### Requirement: Success messages
+After a successful action, such as creating, saving, loaning, returning, reserving, deleting, restoring, reporting or repairing, the application SHALL show a short message at the bottom right that names the affected drone or group (REQ-044). It SHALL disappear by itself after a few seconds and can be closed earlier. Error messages stay on the page as before.
+
+#### Scenario: Loan a drone
+- **WHEN** "TELLO-07" is loaned to "Group 3"
+- **THEN** the message "TELLO-07 is loaned to Group 3." appears and disappears by itself

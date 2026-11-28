@@ -3,6 +3,7 @@ import { Component, computed, inject, output, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { ApiService, Drone, readErrorMessage, TrashedDrone } from '../api.service';
 import { I18nService } from '../i18n.service';
+import { ToastService } from '../shared/toast.service';
 import { ConfirmDialog } from '../shared/confirm-dialog';
 import { EmptyState } from '../shared/empty-state';
 
@@ -124,6 +125,7 @@ import { EmptyState } from '../shared/empty-state';
 })
 export class DroneTrashSection {
   private readonly api = inject(ApiService);
+  private readonly toast = inject(ToastService);
   protected readonly i18n = inject(I18nService);
 
   /** A drone came back from the trash; the page shows it in its list again. */
@@ -198,6 +200,7 @@ export class DroneTrashSection {
     this.errorMessage.set(null);
     this.api.deleteDronePermanently(drone.id, this.history()).subscribe({
       next: () => {
+        this.toast.show(this.i18n.t('toast.deleted', { name: drone.name }));
         this.busyId.set(null);
         this.drones.update((drones) => drones.filter((candidate) => candidate.id !== drone.id));
       },
@@ -230,7 +233,8 @@ export class DroneTrashSection {
     this.busyId.set(-1);
     this.errorMessage.set(null);
     this.api.emptyDroneTrash(this.history()).subscribe({
-      next: () => {
+      next: (result) => {
+        this.toast.show(this.i18n.t('toast.trashEmptied', { count: '' + result.deleted }));
         this.busyId.set(null);
         this.reload();
       },
@@ -250,6 +254,7 @@ export class DroneTrashSection {
     this.errorMessage.set(null);
     this.api.restoreDrone(drone.id).subscribe({
       next: (restored) => {
+        this.toast.show(this.i18n.t('toast.restored', { name: restored.name }));
         this.busyId.set(null);
         this.drones.update((drones) => drones.filter((candidate) => candidate.id !== drone.id));
         this.restored.emit(restored);

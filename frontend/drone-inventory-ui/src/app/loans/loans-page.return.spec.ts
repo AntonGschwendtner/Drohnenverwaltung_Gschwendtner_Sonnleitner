@@ -1,3 +1,4 @@
+import { ToastService } from '../shared/toast.service';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -89,7 +90,7 @@ describe('LoansPage return', () => {
 
     expect(activeDroneNames()).toEqual([]);
     expect(element().textContent).toContain('No active loans.');
-    expect(element().querySelector('[role="status"]')?.textContent).toContain('TELLO-07 is returned.');
+    expect(TestBed.inject(ToastService).toasts().map((toast) => toast.text).join(' ')).toContain('TELLO-07 is returned.');
   });
 
   it('shows the message when the loan is already returned and refreshes the list', async () => {
