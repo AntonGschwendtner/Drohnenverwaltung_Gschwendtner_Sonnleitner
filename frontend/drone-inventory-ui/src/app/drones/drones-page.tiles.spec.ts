@@ -79,6 +79,23 @@ describe('DronesPage tiles', () => {
     expect(element.querySelector('button.view-tiles')?.getAttribute('aria-pressed')).toBe('true');
   });
 
+  it('shows the trash as tiles too, with restore and delete for good', async () => {
+    await showTiles();
+
+    (element.querySelector('#drone-trash button.trash-toggle') as HTMLButtonElement).click();
+    await settle();
+    http.expectOne('/api/drones/trash').flush([{ id: 5, name: 'TELLO-05', deletedAt: '2026-08-20', loanCount: 2 }]);
+    await settle();
+
+    const tile = element.querySelector('.trash-tiles [data-trashed-drone="5"]') as HTMLElement;
+    expect(element.querySelector('#drone-trash-content table')).toBeNull();
+    expect(tile.querySelector('.drone-tile-name')?.textContent?.trim()).toBe('TELLO-05');
+    expect(tile.textContent).toContain('20.08.2026');
+    expect(tile.querySelector('button.restore')).not.toBeNull();
+    expect(tile.querySelector('button.delete-permanently')).not.toBeNull();
+    expect(element.querySelector('button.empty-trash')).not.toBeNull();
+  });
+
   it('remembers the choice and edits in the list', async () => {
     await showTiles();
     expect(localStorage.getItem('drone-inventory.drone-view')).toBe('tiles');

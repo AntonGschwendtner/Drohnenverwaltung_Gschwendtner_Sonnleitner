@@ -3407,3 +3407,24 @@ main .week-grid thead th:first-child {
   fill: currentColor;
   fill-opacity: 0.15;
 }
+
+/* Drones in the trash as tiles: greyed out, with the day they went there (REQ-052). */
+.drone-tile.tile-trashed {
+  --status: var(--line-strong);
+  border-style: dashed;
+  border-top-style: solid;
+}
+
+.drone-tile.tile-trashed .drone-tile-name {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--line-strong);
+}
+
+.trash-tile-date {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
