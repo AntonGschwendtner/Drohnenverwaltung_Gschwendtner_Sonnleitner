@@ -209,7 +209,7 @@ The drone page SHALL show the number of all drones, of available drones and of l
 - WHEN the drone page is shown
 - THEN the overview shows 3 drones, 2 available and 1 loaned
 
-## Weitere Anforderungen (REQ-015 bis REQ-053)
+## Weitere Anforderungen (REQ-015 bis REQ-054)
 
 Diese Anforderungen sind als OpenSpec-Changes beschlossen und alle umgesetzt (Stand 2026-11-25). Die vollständigen Szenarien stehen in den Delta-Specs des jeweiligen Change unter `openspec/changes/<change>/specs/`.
 
@@ -254,6 +254,7 @@ Diese Anforderungen sind als OpenSpec-Changes beschlossen und alle umgesetzt (St
 | REQ-051 | Zeitstrahl einer Drohne | Ausleihen als farbige Balken je Gruppe, Schäden als rote Markierungen | `design-polish` |
 | REQ-052 | Drohnen als Kacheln | Umschalter Liste/Kacheln, Kacheln zeigen Gruppe, Tage und Fälligkeit | `design-polish` |
 | REQ-053 | Wochenübersicht der Reservierungen | Drohnen × Tage, freier Tag füllt das Formular | `design-polish` |
+| REQ-054 | Schülergruppen als Kacheln | Gleicher Umschalter wie bei Drohnen, Kacheln zeigen Leiter, Mitglieder und ausgeliehene Drohnen | `design-polish` |
 
 ## Out of Scope
 

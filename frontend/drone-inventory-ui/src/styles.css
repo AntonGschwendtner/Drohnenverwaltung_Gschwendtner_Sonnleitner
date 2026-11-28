@@ -3428,3 +3428,29 @@ main .week-grid thead th:first-child {
   text-transform: uppercase;
   color: var(--muted);
 }
+
+/* Student group tiles (REQ-054): a group that has drones out gets the loaned colour, a late one the alarm colour. */
+.group-tile {
+  --status: var(--available);
+}
+
+.group-tile.tile-busy {
+  --status: var(--loaned);
+}
+
+.group-tile-count {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.group-tile .drone-tile-desc.none {
+  font-style: italic;
+}
+
+.group-tile-members {
+  margin: 0;
+  font-size: 0.85rem;
+}

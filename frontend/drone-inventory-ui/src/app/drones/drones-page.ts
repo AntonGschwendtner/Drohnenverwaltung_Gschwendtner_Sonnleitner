@@ -15,13 +15,14 @@ import { SortState, sortItems, SortValue } from '../shared/sort';
 import { matchesSearch, SearchField } from '../shared/search-field';
 import { StripSkeleton } from '../shared/strip-skeleton';
 import { DroneTrashSection } from './drone-trash-section';
+import { ListView, readView, storeView, ViewToggle } from '../shared/view-toggle';
 
 /** Where the drone page remembers list or tiles (REQ-052). */
 const DRONE_VIEW_KEY = 'drone-inventory.drone-view';
 
 @Component({
   selector: 'app-drones-page',
-  imports: [ConfirmDialog, DatePipe, DroneTrashSection, EmptyState, PageHead, ReactiveFormsModule, RouterLink, SearchField, SortHeader, StripSkeleton],
+  imports: [ConfirmDialog, DatePipe, DroneTrashSection, EmptyState, PageHead, ReactiveFormsModule, RouterLink, SearchField, SortHeader, StripSkeleton, ViewToggle],
   template: `
     <app-page-head
       bay="01"
@@ -92,26 +93,7 @@ const DRONE_VIEW_KEY = 'drone-inventory.drone-view';
             </button>
           }
         </div>
-        <div class="segmented view-toggle" role="group" [attr.aria-label]="i18n.t('drones.viewLabel')">
-          <button type="button" class="view-list" [attr.aria-pressed]="view() === 'list'" (click)="setView('list')" [attr.aria-label]="i18n.t('drones.viewList')" [title]="i18n.t('drones.viewList')">
-            <svg class="view-icon" viewBox="0 0 20 20" aria-hidden="true">
-              <rect x="2" y="3" width="3" height="3" />
-              <rect x="2" y="8.5" width="3" height="3" />
-              <rect x="2" y="14" width="3" height="3" />
-              <line x1="7.5" y1="4.5" x2="18" y2="4.5" />
-              <line x1="7.5" y1="10" x2="18" y2="10" />
-              <line x1="7.5" y1="15.5" x2="18" y2="15.5" />
-            </svg>
-          </button>
-          <button type="button" class="view-tiles" [attr.aria-pressed]="view() === 'tiles'" (click)="setView('tiles')" [attr.aria-label]="i18n.t('drones.viewTiles')" [title]="i18n.t('drones.viewTiles')">
-            <svg class="view-icon" viewBox="0 0 20 20" aria-hidden="true">
-              <rect x="2" y="2" width="6.5" height="6.5" />
-              <rect x="11.5" y="2" width="6.5" height="6.5" />
-              <rect x="2" y="11.5" width="6.5" height="6.5" />
-              <rect x="11.5" y="11.5" width="6.5" height="6.5" />
-            </svg>
-          </button>
-        </div>
+        <app-view-toggle [view]="view()" (viewChange)="setView($event)" />
       </div>
 
       @if (listErrorMessage(); as message) {
@@ -387,7 +369,7 @@ export class DronesPage implements OnInit {
    * List or tiles (REQ-052). The choice is remembered in this browser. The tiles also show who has a drone, so the
    * active loans are loaded only when the tiles are shown.
    */
-  protected readonly view = signal<'list' | 'tiles'>(this.readView());
+  protected readonly view = signal<ListView>(readView(this.document, DRONE_VIEW_KEY));
   private readonly activeLoans = signal<Loan[]>([]);
   protected readonly activeLoanByDrone = computed(
     () => new Map(this.activeLoans().filter((loan) => loan.droneId !== null).map((loan) => [loan.droneId as number, loan])),
@@ -402,27 +384,15 @@ export class DronesPage implements OnInit {
     );
   });
 
-  protected setView(view: 'list' | 'tiles'): void {
+  protected setView(view: ListView): void {
     this.view.set(view);
-    try {
-      this.document.defaultView?.localStorage.setItem(DRONE_VIEW_KEY, view);
-    } catch {
-      // Without storage the choice simply lasts until the page is left.
-    }
+    storeView(this.document, DRONE_VIEW_KEY, view);
   }
 
   /** Editing happens in the list, where the fields have room. */
   protected editInList(drone: Drone): void {
     this.setView('list');
     this.startEdit(drone);
-  }
-
-  private readView(): 'list' | 'tiles' {
-    try {
-      return this.document.defaultView?.localStorage.getItem(DRONE_VIEW_KEY) === 'tiles' ? 'tiles' : 'list';
-    } catch {
-      return 'list';
-    }
   }
 
   /** The first step from an empty list: the name field of the form above (REQ-047). */

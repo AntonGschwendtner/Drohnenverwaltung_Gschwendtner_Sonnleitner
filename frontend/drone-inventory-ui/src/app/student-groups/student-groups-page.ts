@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { afterNextRender, Component, computed, effect, inject, Injector, OnInit, signal, untracked, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { ApiService, readErrorMessage, StudentGroup } from '../api.service';
+import { ApiService, Loan, readErrorMessage, StudentGroup } from '../api.service';
 import { I18nService } from '../i18n.service';
 import { ToastService } from '../shared/toast.service';
 import { ConfirmDialog } from '../shared/confirm-dialog';
@@ -14,10 +14,14 @@ import { matchesSearch, SearchField } from '../shared/search-field';
 import { StripSkeleton } from '../shared/strip-skeleton';
 import { MembersDialog } from './members-dialog';
 import { TrashSection } from './trash-section';
+import { ListView, readView, storeView, ViewToggle } from '../shared/view-toggle';
+
+/** Where the group page remembers list or tiles (REQ-054). */
+const GROUP_VIEW_KEY = 'drone-inventory.group-view';
 
 @Component({
   selector: 'app-student-groups-page',
-  imports: [ConfirmDialog, EmptyState, MembersDialog, PageHead, TrashSection, ReactiveFormsModule, RouterLink, SearchField, SortHeader, StripSkeleton],
+  imports: [ConfirmDialog, EmptyState, MembersDialog, PageHead, TrashSection, ReactiveFormsModule, RouterLink, SearchField, SortHeader, StripSkeleton, ViewToggle],
   template: `
     <app-page-head
       bay="02"
@@ -54,6 +58,7 @@ import { TrashSection } from './trash-section';
     } @else {
       <div class="list-tools">
         <app-search-field [label]="i18n.t('search.label')" [placeholder]="i18n.t('groups.searchHint')" [(value)]="search" />
+        <app-view-toggle [view]="view()" (viewChange)="setView($event)" />
       </div>
 
       @if (listErrorMessage(); as message) {
@@ -62,6 +67,56 @@ import { TrashSection } from './trash-section';
 
       @if (visibleStudentGroups().length === 0) {
         <app-empty-state>{{ i18n.t('groups.noMatch') }}</app-empty-state>
+      } @else if (view() === 'tiles') {
+      <ul class="drone-tiles group-tiles">
+        @for (studentGroup of visibleStudentGroups(); track studentGroup.id; let index = $index) {
+          @let loans = activeLoansByGroup().get(studentGroup.id) ?? [];
+          <li
+            class="drone-tile group-tile"
+            [class.tile-busy]="loans.length > 0"
+            [class.tile-overdue]="hasOverdue(loans)"
+            [attr.data-group-tile]="studentGroup.id"
+            [style.animation-delay.ms]="index * 40"
+          >
+            <div class="drone-tile-head">
+              <span class="drone-tile-bay">{{ (index + 1).toString().padStart(2, '0') }}</span>
+              @if (loans.length > 0) {
+                <span class="group-tile-count">{{ i18n.t('groups.tileLoaned', { count: '' + loans.length }) }}</span>
+              }
+            </div>
+            <a class="drone-tile-name" [routerLink]="['/student-groups', studentGroup.id]">{{ studentGroup.name }}</a>
+            <p class="drone-tile-desc" [class.none]="!studentGroup.leaderName">
+              {{ i18n.t('members.leader') }}: {{ studentGroup.leaderName ?? i18n.t('groups.noLeader') }}
+            </p>
+            @if (studentGroup.members.length > 0) {
+              <p class="group-tile-members">{{ memberPreview(studentGroup) }}</p>
+            }
+            @for (loan of loans; track loan.id) {
+              <p class="drone-tile-loan">
+                <span>{{ loan.droneName }} · {{ i18n.t('loans.days', { days: '' + (loan.daysActive ?? 0) }) }}</span>
+                @if (loan.isOverdue) {
+                  <span class="long-running overdue">
+                    {{ loan.daysOverdue === 1 ? i18n.t('loans.overdueDay') : i18n.t('loans.overdueDays', { days: '' + (loan.daysOverdue ?? 0) }) }}
+                  </span>
+                } @else if (loan.isDueToday) {
+                  <span class="long-running due-today-badge">{{ i18n.t('loans.dueToday') }}</span>
+                }
+              </p>
+            }
+            <div class="drone-tile-actions">
+              <button type="button" class="quiet members" (click)="openMembers(studentGroup, $event)" [disabled]="busyId() !== null">
+                {{ i18n.t('groups.members', { count: '' + studentGroup.members.length }) }}<span class="visually-hidden"> {{ studentGroup.name }}</span>
+              </button>
+              <button type="button" class="quiet edit" (click)="editInList(studentGroup)" [disabled]="busyId() !== null">
+                {{ i18n.t('action.edit') }}<span class="visually-hidden"> {{ studentGroup.name }}</span>
+              </button>
+              <button type="button" class="quiet delete" (click)="askToDelete(studentGroup, $event)" [disabled]="busyId() !== null" [class.busy]="busyId() === studentGroup.id">
+                {{ i18n.t('action.delete') }}<span class="visually-hidden"> {{ studentGroup.name }}</span>
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
       } @else {
       <table>
         <thead>
@@ -114,7 +169,7 @@ import { TrashSection } from './trash-section';
       }
     }
 
-    <app-trash-section (restored)="loadStudentGroups()" />
+    <app-trash-section [view]="view()" (restored)="loadStudentGroups()" />
 
     @if (membersGroup(); as studentGroup) {
       <app-members-dialog [group]="studentGroup" (changed)="membersChanged($event)" (closed)="closeMembers()" />
@@ -181,6 +236,54 @@ export class StudentGroupsPage implements OnInit {
       this.search();
       untracked(() => this.editingId.set(null));
     });
+  }
+
+  /**
+   * List or tiles, like on the drone page (REQ-054). The tiles show which drones a group has right now, so the active
+   * loans are loaded only for them.
+   */
+  protected readonly view = signal<ListView>(readView(this.document, GROUP_VIEW_KEY));
+  private readonly activeLoans = signal<Loan[]>([]);
+  protected readonly activeLoansByGroup = computed(() => {
+    const byGroup = new Map<number, Loan[]>();
+    for (const loan of this.activeLoans()) {
+      if (loan.studentGroupId !== null) {
+        byGroup.set(loan.studentGroupId, [...(byGroup.get(loan.studentGroupId) ?? []), loan]);
+      }
+    }
+    return byGroup;
+  });
+  private readonly loadLoansForTiles = effect(() => {
+    if (this.view() !== 'tiles') {
+      return;
+    }
+    this.studentGroups();
+    untracked(() =>
+      this.api.listLoans('Active').subscribe({ next: (loans) => this.activeLoans.set(loans), error: () => undefined }),
+    );
+  });
+
+  protected setView(view: ListView): void {
+    this.view.set(view);
+    storeView(this.document, GROUP_VIEW_KEY, view);
+  }
+
+  /** Editing happens in the list, where the field has room. */
+  protected editInList(studentGroup: StudentGroup): void {
+    this.setView('list');
+    this.startEdit(studentGroup);
+  }
+
+  protected hasOverdue(loans: Loan[]): boolean {
+    return loans.some((loan) => loan.isOverdue);
+  }
+
+  /** The first names of a group, the leader first, so the tile says who is in it. */
+  protected memberPreview(studentGroup: StudentGroup): string {
+    const names = [...studentGroup.members]
+      .sort((a, b) => Number(b.isLeader) - Number(a.isLeader))
+      .map((member) => member.name);
+    return names.length > 3 ? `${names.slice(0, 3).join(', ')} +${names.length - 3}` : names.join(', ');
   }
 
   /** The first step from an empty list: the name field of the form above (REQ-047). */

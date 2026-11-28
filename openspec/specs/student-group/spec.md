@@ -341,3 +341,11 @@ The system SHALL reject renaming a student group in the trash, adding or removin
 - **WHEN** a member is added to "Group 3", "Anna Huber" is removed or chosen as group leader
 - **THEN** each change is rejected
 - **AND** the members of "Group 3" stay unchanged
+
+### Requirement: Student groups as tiles
+The student group list SHALL offer the same switch between list and tiles as the drone list (REQ-054). Each tile shows the name, the group leader, the first members with the leader first, every drone the group has right now with its days and due or overdue mark, and the actions of the list; editing switches to the list. A group with drones out is marked in the loaned colour, one with an overdue drone in the alarm colour. The trash below follows the chosen view. The choice is remembered in the browser.
+
+#### Scenario: A group with a drone due today
+- **GIVEN** "Group 3" with the leader "Ben Wagner" has "TELLO-07" for 9 days, due today
+- **WHEN** the tile view is chosen
+- **THEN** the tile of "Group 3" shows "Ben Wagner" and "TELLO-07 · 9 days" with "Due today"
