@@ -186,7 +186,7 @@ export class StudentGroupsPage implements OnInit {
   /** The first step from an empty list: the name field of the form above (REQ-047). */
   protected focusNewName(): void {
     const field = this.document.querySelector<HTMLInputElement>('form input[name="name"]');
-    field?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    field?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
     field?.focus({ preventScroll: true });
   }
 

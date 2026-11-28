@@ -209,7 +209,7 @@ The drone page SHALL show the number of all drones, of available drones and of l
 - WHEN the drone page is shown
 - THEN the overview shows 3 drones, 2 available and 1 loaned
 
-## Weitere Anforderungen (REQ-015 bis REQ-051)
+## Weitere Anforderungen (REQ-015 bis REQ-053)
 
 Diese Anforderungen sind als OpenSpec-Changes beschlossen und alle umgesetzt (Stand 2026-11-25). Die vollständigen Szenarien stehen in den Delta-Specs des jeweiligen Change unter `openspec/changes/<change>/specs/`.
 
@@ -252,6 +252,8 @@ Diese Anforderungen sind als OpenSpec-Changes beschlossen und alle umgesetzt (St
 | REQ-049 | Lebendige Status-Lichter | Verfügbar atmet, Defekt blinkt, Überfällig glüht; still bei reduzierter Bewegung | `design-polish` |
 | REQ-050 | Gefährliche Fragen in Rot | Roter Warnstreifen und roter Knopf bei allem, was sich nicht rückgängig machen lässt | `design-polish` |
 | REQ-051 | Zeitstrahl einer Drohne | Ausleihen als farbige Balken je Gruppe, Schäden als rote Markierungen | `design-polish` |
+| REQ-052 | Drohnen als Kacheln | Umschalter Liste/Kacheln, Kacheln zeigen Gruppe, Tage und Fälligkeit | `design-polish` |
+| REQ-053 | Wochenübersicht der Reservierungen | Drohnen × Tage, freier Tag füllt das Formular | `design-polish` |
 
 ## Out of Scope
 
