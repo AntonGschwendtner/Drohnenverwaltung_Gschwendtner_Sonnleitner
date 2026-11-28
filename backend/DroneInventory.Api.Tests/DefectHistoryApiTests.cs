@@ -91,6 +91,29 @@ public sealed class DefectHistoryApiTests : IDisposable
         Assert.Empty(await ListAsync($"/api/defects?studentGroupId={groupId}"));
     }
 
+    [Fact]
+    public async Task General_reset_deletes_the_damage_history_on_request()
+    {
+        var tello7 = await CreateAsync("/api/drones", new { name = "TELLO-07", description = "" });
+        var tello8 = await CreateAsync("/api/drones", new { name = "TELLO-08", description = "" });
+        var groupId = await CreateAsync("/api/student-groups", new { name = "Group 3" });
+        await ReportAsync(tello7, groupId, "Motor 3");
+        await _client.PostAsync($"/api/drones/{tello7}/repair", null);
+        await ReportAsync(tello8, groupId, "Kamera");
+
+        var keep = await _client.PostAsJsonAsync("/api/admin/reset", new { deleteHistory = true });
+        Assert.Equal(HttpStatusCode.OK, keep.StatusCode);
+        Assert.Equal(2, (await ListAsync("/api/defects")).Count);
+
+        var response = await _client.PostAsJsonAsync("/api/admin/reset", new { deleteDefectHistory = true });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(1, (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("deletedDefectReports").GetInt32());
+        // The open defect stays, because TELLO-08 is still Defective.
+        var open = Assert.Single(await ListAsync("/api/defects"));
+        Assert.Equal("Kamera", open.GetProperty("description").GetString());
+    }
+
     public void Dispose()
     {
         _client.Dispose();

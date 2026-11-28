@@ -25,7 +25,13 @@ The settings SHALL open as a dialog in the middle of the screen from a button in
 - **THEN** the dialog closes and the app is shown in German and dark mode
 
 ### Requirement: General reset
-The settings SHALL offer a general reset with the separate choices "Return all drones", "Delete all drones", "Delete all student groups" and "Delete the whole history" (REQ-038). Only the chosen parts SHALL be done, after a confirmation that lists them. Deleting drones or student groups SHALL delete their active loans and keep their returned loans in the history under their names.
+The settings SHALL offer a general reset with the separate choices "Return all drones", "Delete all drones", "Delete all student groups", "Delete the whole history" and "Delete the whole damage history" (REQ-038). Deleting the damage history SHALL remove every repaired defect and keep the open ones, because they still make their drones Defective (REQ-042). Only the chosen parts SHALL be done, after a confirmation that lists them. Deleting drones or student groups SHALL delete their active loans and keep their returned loans in the history under their names.
+
+#### Scenario: Delete the whole damage history
+- **GIVEN** "TELLO-07" has a repaired defect and "TELLO-08" has an open defect
+- **WHEN** the general reset runs with "Delete the whole damage history"
+- **THEN** the repaired defect of "TELLO-07" is no longer stored
+- **AND** the open defect of "TELLO-08" stays and "TELLO-08" is still Defective
 
 #### Scenario: Return all drones
 - **GIVEN** "TELLO-07" and "TELLO-08" are loaned

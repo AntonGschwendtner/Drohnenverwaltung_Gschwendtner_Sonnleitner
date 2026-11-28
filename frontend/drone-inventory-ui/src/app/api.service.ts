@@ -86,9 +86,10 @@ export interface ResetRequest {
   deleteAllDrones: boolean;
   deleteAllStudentGroups: boolean;
   deleteHistory: boolean;
+  /** Deletes every entry of the damage history (REQ-042); the open defects of the drones stay. */
+  deleteDefectHistory: boolean;
 }
 
-/** A drone in the trash with the number of loans a permanent delete would take with it (REQ-034). */
 /** One entry of the damage history (REQ-042); repairedOn is null while the defect is open. */
 export interface DefectReport {
   id: number;
@@ -101,6 +102,7 @@ export interface DefectReport {
   repairedOn: string | null;
 }
 
+/** A drone in the trash with the number of loans a permanent delete would take with it (REQ-034). */
 export interface TrashedDrone {
   id: number;
   name: string;

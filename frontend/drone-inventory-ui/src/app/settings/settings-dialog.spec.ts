@@ -138,6 +138,7 @@ describe('Settings dialog', () => {
       deleteAllDrones: false,
       deleteAllStudentGroups: true,
       deleteHistory: false,
+      deleteDefectHistory: false,
     });
     request.flush({ returnedLoans: 1, deletedDrones: 0, deletedStudentGroups: 2, deletedLoans: 0 });
     await settle();

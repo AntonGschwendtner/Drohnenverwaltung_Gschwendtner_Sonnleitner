@@ -11,10 +11,16 @@ public sealed record ResetRequest(
     bool ReturnAllDrones = false,
     bool DeleteAllDrones = false,
     bool DeleteAllStudentGroups = false,
-    bool DeleteHistory = false);
+    bool DeleteHistory = false,
+    bool DeleteDefectHistory = false);
 
 /// <summary>How much the reset changed, so the app can say it.</summary>
-public sealed record ResetResponse(int ReturnedLoans, int DeletedDrones, int DeletedStudentGroups, int DeletedLoans);
+public sealed record ResetResponse(
+    int ReturnedLoans,
+    int DeletedDrones,
+    int DeletedStudentGroups,
+    int DeletedLoans,
+    int DeletedDefectReports = 0);
 
 /// <summary>
 /// The general reset (REQ-038) and backup and restore of the whole database (REQ-039). Both act on all data at
@@ -34,7 +40,8 @@ public class AdminService(DroneInventoryDbContext dbContext, TimeProvider timePr
     /// </summary>
     public async Task<ServiceResult<ResetResponse>> ResetAsync(ResetRequest request, CancellationToken cancellationToken)
     {
-        if (!(request.ReturnAllDrones || request.DeleteAllDrones || request.DeleteAllStudentGroups || request.DeleteHistory))
+        if (!(request.ReturnAllDrones || request.DeleteAllDrones || request.DeleteAllStudentGroups || request.DeleteHistory
+              || request.DeleteDefectHistory))
         {
             return ServiceResult<ResetResponse>.Invalid(Messages.ResetNothingChosen);
         }
@@ -64,6 +71,15 @@ public class AdminService(DroneInventoryDbContext dbContext, TimeProvider timePr
         {
             deletedLoans += await dbContext.Loans
                 .Where(loan => loan.Status == LoanStatus.Returned)
+                .ExecuteDeleteAsync(cancellationToken);
+        }
+
+        // Only repaired defects go; an open defect stays, because it still makes its drone Defective (REQ-042).
+        var deletedDefectReports = 0;
+        if (request.DeleteDefectHistory)
+        {
+            deletedDefectReports = await dbContext.DefectReports
+                .Where(report => report.RepairedOn != null)
                 .ExecuteDeleteAsync(cancellationToken);
         }
 
@@ -100,7 +116,8 @@ public class AdminService(DroneInventoryDbContext dbContext, TimeProvider timePr
         }
 
         await transaction.CommitAsync(cancellationToken);
-        return ServiceResult<ResetResponse>.Success(new ResetResponse(returnedLoans, deletedDrones, deletedStudentGroups, deletedLoans));
+        return ServiceResult<ResetResponse>.Success(
+            new ResetResponse(returnedLoans, deletedDrones, deletedStudentGroups, deletedLoans, deletedDefectReports));
     }
 
     /// <summary>A consistent copy of the whole database as a SQLite file (REQ-039).</summary>

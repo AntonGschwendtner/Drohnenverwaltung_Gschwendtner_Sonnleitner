@@ -113,6 +113,7 @@ export class SettingsDialog {
     deleteAllDrones: false,
     deleteAllStudentGroups: false,
     deleteHistory: false,
+    deleteDefectHistory: false,
   });
   protected readonly backupFile = signal<File | null>(null);
   protected readonly pendingConfirm = signal(false);
@@ -120,12 +121,13 @@ export class SettingsDialog {
   protected readonly errorMessage = signal<string | null>(null);
   private changedData = false;
 
-  protected readonly resetChoices: ResetChoice[] = ['returnAllDrones', 'deleteAllDrones', 'deleteAllStudentGroups', 'deleteHistory'];
+  protected readonly resetChoices: ResetChoice[] = ['returnAllDrones', 'deleteAllDrones', 'deleteAllStudentGroups', 'deleteHistory', 'deleteDefectHistory'];
   protected readonly resetLabels = {
     returnAllDrones: 'settings.returnAllDrones',
     deleteAllDrones: 'settings.deleteAllDrones',
     deleteAllStudentGroups: 'settings.deleteAllStudentGroups',
     deleteHistory: 'settings.deleteHistory',
+    deleteDefectHistory: 'settings.deleteDefectHistory',
   } as const;
 
   /** What "Apply" would do that cannot be undone, as the confirmation lists it. */
