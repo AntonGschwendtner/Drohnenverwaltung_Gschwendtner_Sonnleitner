@@ -879,6 +879,17 @@ textarea:focus-visible {
   color: var(--page);
 }
 
+/* Hovering keeps the choice readable: the chosen one stays dark, the others take the accent colour. */
+.segmented button[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--page);
+  opacity: 0.88;
+}
+
+.segmented button[aria-pressed='false']:hover:not(:disabled) {
+  color: var(--accent);
+}
+
 /* ───────────── Buttons: signal blocks that press into their shadow ───────────── */
 
 button {
