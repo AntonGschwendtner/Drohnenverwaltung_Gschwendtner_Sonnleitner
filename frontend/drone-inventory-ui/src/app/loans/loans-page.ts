@@ -12,6 +12,7 @@ import { PageHead } from '../shared/page-head';
 import { SortHeader } from '../shared/sort-header';
 import { loanSortValue, SortState, sortItems } from '../shared/sort';
 import { StripSkeleton } from '../shared/strip-skeleton';
+import { ViewService } from '../view.service';
 
 @Component({
   selector: 'app-loans-page',
@@ -92,6 +93,61 @@ import { StripSkeleton } from '../shared/strip-skeleton';
         <p class="error" role="alert">{{ message }}</p>
       } @else if (activeLoans().length === 0) {
         <app-empty-state art="drone">{{ i18n.t('loans.empty') }}</app-empty-state>
+      } @else if (view() === 'tiles') {
+        <ul class="drone-tiles loan-tiles">
+          @for (loan of sortedActiveLoans(); track loan.id; let index = $index) {
+            <li
+              class="drone-tile tile-loaned"
+              [class.tile-overdue]="loan.isOverdue"
+              [class.tile-due]="loan.isDueToday"
+              [attr.data-loan-tile]="loan.id"
+              [style.animation-delay.ms]="index * 40"
+            >
+              <div class="drone-tile-head">
+                <span class="drone-tile-bay">{{ loan.loanDate | date: 'dd.MM.yyyy' }}</span>
+                <span>
+                  @if (loan.isOverdue) {
+                    <span class="long-running overdue">
+                      {{ loan.daysOverdue === 1 ? i18n.t('loans.overdueDay') : i18n.t('loans.overdueDays', { days: '' + (loan.daysOverdue ?? 0) }) }}
+                    </span>
+                  } @else if (loan.isDueToday) {
+                    <span class="long-running due-today-badge">{{ i18n.t('loans.dueToday') }}</span>
+                  }
+                  @if (loan.isLongRunning) {
+                    <span class="long-running">{{ i18n.t('loans.longRunning') }}</span>
+                  }
+                </span>
+              </div>
+              @if (loan.droneId !== null) {
+                <a class="drone-tile-name" [routerLink]="['/drones', loan.droneId]">{{ loan.droneName }}</a>
+              } @else {
+                <span class="drone-tile-name former-group">{{ loan.droneName }}</span>
+              }
+              <p class="drone-tile-loan">
+                @if (loan.studentGroupId !== null) {
+                  <a [routerLink]="['/student-groups', loan.studentGroupId]">{{ loan.studentGroupName }}</a>
+                } @else {
+                  <span class="former-group">{{ loan.studentGroupName }}</span>
+                }
+                <span>· {{ i18n.t(loan.daysActive === 1 ? 'loans.day' : 'loans.days', { days: '' + (loan.daysActive ?? 0) }) }}</span>
+              </p>
+              <p class="drone-tile-desc">
+                {{ i18n.t('field.batteries') }} {{ loan.batteries }} · {{ i18n.t('field.propellers') }} {{ loan.propellers }}
+                @if (loan.dueDate) {
+                  <br />{{ i18n.t('loans.dueOn', { date: (loan.dueDate | date: 'dd.MM.yyyy') ?? '' }) }}
+                }
+              </p>
+              @if (loan.note) {
+                <span class="strip-note">{{ loan.note }}</span>
+              }
+              <div class="drone-tile-actions">
+                <button type="button" (click)="askToReturn(loan, $event)" [disabled]="returningId() !== null" [class.busy]="returningId() === loan.id">
+                  {{ i18n.t('loans.return') }}<span class="visually-hidden"> {{ loan.droneName }}</span>
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
       } @else {
         <table>
           <thead>
@@ -183,6 +239,8 @@ import { StripSkeleton } from '../shared/strip-skeleton';
 export class LoansPage implements OnInit {
   private readonly api = inject(ApiService);
   protected readonly i18n = inject(I18nService);
+  /** List or tiles as chosen in the settings (REQ-057). */
+  protected readonly view = inject(ViewService).view;
 
   protected readonly form = inject(FormBuilder).group({
     droneId: null as number | null,

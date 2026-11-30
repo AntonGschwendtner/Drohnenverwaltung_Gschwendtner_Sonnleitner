@@ -44,7 +44,7 @@ Eine Web-Anwendung, mit der Drohnen und ihr Zubehör an Gruppen verliehen werden
 Das Zahnrad oben rechts öffnet die Einstellungen:
 - Sprache Deutsch oder Englisch. Auch die Meldungen des Backends kommen in der gewählten Sprache.
 - Heller oder dunkler Modus.
-- **Ansicht** Liste oder Kacheln. Sie gilt nach „Übernehmen“ auf allen Seiten mit Kacheln: Drohnen, Schülergruppen und beide Papierkörbe.
+- **Ansicht** Liste oder Kacheln. Sie gilt nach „Übernehmen“ überall, wo Kacheln Sinn ergeben: Drohnen, Schülergruppen, beide Papierkörbe, aktive Ausleihen, Historie und Reservierungen. Die Wochenübersicht bleibt ein Raster, gedruckt wird die Historie immer als Tabelle.
 - **Generalreset:** Jeder Teil lässt sich einzeln ankreuzen:
   - alle Drohnen zurückgeben
   - alle Drohnen löschen

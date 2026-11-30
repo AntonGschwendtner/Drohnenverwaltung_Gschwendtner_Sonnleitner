@@ -10,6 +10,7 @@ import { ConfirmDialog } from '../shared/confirm-dialog';
 import { EmptyState } from '../shared/empty-state';
 import { PageHead } from '../shared/page-head';
 import { StripSkeleton } from '../shared/strip-skeleton';
+import { ViewService } from '../view.service';
 
 /**
  * Reserving a drone for a student group on one day, the upcoming reservations and cancelling them (REQ-027, REQ-028).
@@ -120,6 +121,37 @@ import { StripSkeleton } from '../shared/strip-skeleton';
         @if (listErrorMessage(); as message) {
           <p class="error" role="alert">{{ message }}</p>
         }
+        @if (view() === 'tiles') {
+          <ul class="drone-tiles reservation-tiles">
+            @for (reservation of reservations(); track reservation.id; let index = $index) {
+              <li
+                class="drone-tile tile-reserved"
+                [class.tile-due]="reservation.isToday"
+                [attr.data-reservation]="reservation.id"
+                [style.animation-delay.ms]="index * 40"
+              >
+                <div class="drone-tile-head">
+                  <span class="drone-tile-bay">{{ weekday(reservation.date) }} {{ reservation.date | date: 'dd.MM.yyyy' }}</span>
+                  @if (reservation.isToday) {
+                    <span class="long-running due-today-badge">{{ i18n.t('reservations.today') }}</span>
+                  }
+                </div>
+                <a class="drone-tile-name" [routerLink]="['/drones', reservation.droneId]">{{ reservation.droneName }}</a>
+                <p class="drone-tile-loan">
+                  <a [routerLink]="['/student-groups', reservation.studentGroupId]">{{ reservation.studentGroupName }}</a>
+                </p>
+                @if (reservation.droneIsLoaned) {
+                  <span class="strip-note">{{ i18n.t('reservations.loanedNow') }}</span>
+                }
+                <div class="drone-tile-actions">
+                  <button type="button" class="quiet cancel-reservation" (click)="askToCancel(reservation, $event)" [disabled]="busyId() !== null">
+                    {{ i18n.t('reservations.cancel') }}<span class="visually-hidden"> {{ reservation.droneName }}</span>
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        } @else {
         <table>
           <thead>
             <tr>
@@ -156,6 +188,7 @@ import { StripSkeleton } from '../shared/strip-skeleton';
             }
           </tbody>
         </table>
+        }
       }
     </section>
 
@@ -175,6 +208,8 @@ export class ReservationsPage implements OnInit {
   private readonly api = inject(ApiService);
   protected readonly i18n = inject(I18nService);
   private readonly document = inject(DOCUMENT);
+  /** List or tiles as chosen in the settings (REQ-057); the week overview stays a grid. */
+  protected readonly view = inject(ViewService).view;
 
   protected readonly today = ReservationsPage.localDate(new Date());
   protected readonly form = inject(FormBuilder).group({
@@ -238,6 +273,13 @@ export class ReservationsPage implements OnInit {
   protected readonly reservationAt = computed(
     () => new Map(this.reservations().map((reservation) => [`${reservation.droneId}|${reservation.date}`, reservation])),
   );
+
+  /** The short name of the weekday of a reservation tile. */
+  protected weekday(iso: string): string {
+    const names = this.i18n.language() === 'de' ? ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const [year, month, day] = iso.split('-').map(Number);
+    return names[new Date(year, month - 1, day).getDay()];
+  }
 
   protected moveWeek(step: number): void {
     this.weekOffset.update((offset) => offset + step);
