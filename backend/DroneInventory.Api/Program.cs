@@ -3,6 +3,7 @@ using DroneInventory.Api.Admin;
 using DroneInventory.Api.Common;
 using DroneInventory.Api.Data;
 using DroneInventory.Api.Defects;
+using DroneInventory.Api.Demo;
 using DroneInventory.Api.Drones;
 using DroneInventory.Api.Loans;
 using DroneInventory.Api.Reservations;
@@ -38,6 +39,21 @@ using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<DroneInventoryDbContext>();
     await dbContext.Database.MigrateAsync();
+
+    // "--demo-data" fills an empty database with demo data and ends without serving requests (REQ-055).
+    if (args.Contains(DemoData.Option))
+    {
+        var today = DateOnly.FromDateTime(app.Services.GetRequiredService<TimeProvider>().GetLocalNow().DateTime);
+        if (await DemoData.SeedAsync(dbContext, today))
+        {
+            Console.WriteLine("Testdaten angelegt. Starte die App ohne --demo-data oder lade die Seite neu.");
+            return 0;
+        }
+
+        Console.Error.WriteLine("Die Datenbank enthaelt schon Daten, es wurden keine Testdaten angelegt. "
+            + "Lade vorher ein Backup herunter und setze die App in den Einstellungen zurueck.");
+        return 1;
+    }
 }
 
 // Configure the HTTP request pipeline.
@@ -87,4 +103,5 @@ if (serveApp)
         .WithMetadata(new HttpMethodMetadata([HttpMethods.Get, HttpMethods.Head]));
 }
 
-app.Run();
+await app.RunAsync();
+return 0;
