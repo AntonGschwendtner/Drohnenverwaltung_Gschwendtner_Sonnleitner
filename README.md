@@ -139,6 +139,28 @@ npm start
 
 Das Frontend leitet alle Anfragen an `/api` an das Backend weiter (`proxy.conf.json`), deshalb muss das Backend laufen. Danach http://localhost:4200 öffnen.
 
+### Testdaten
+
+Die Option `--demo-data` füllt eine **leere** Datenbank mit Testdaten und beendet sich danach (REQ-055). Dann zeigt jede Seite etwas:
+
+- verfügbare, ausgeliehene und defekte Drohnen;
+- Gruppen mit Mitgliedern und Leiter;
+- überfällige, heute fällige und lange Ausleihen;
+- Reservierungen für heute und die nächsten Tage;
+- eine Historie über mehrere Monate mit fehlendem Zubehör und Schäden;
+- je einen Eintrag in beiden Papierkörben.
+
+Alle Daten richten sich nach dem heutigen Tag. Eine Datenbank, die schon Daten enthält, bleibt unverändert. Wer seine Daten behalten will, lädt vorher in den Einstellungen ein Backup herunter und setzt die App dann dort zurück.
+
+```powershell
+# ohne Docker: zuerst das laufende Backend beenden
+dotnet run --project backend/DroneInventory.Api --launch-profile http -- --demo-data
+# mit Docker: der Container darf dabei laufen
+docker compose run --rm drohnenverwaltung --demo-data
+```
+
+Danach das Backend wie gewohnt starten bzw. die Seite neu laden.
+
 ## Ein erster Durchlauf
 
 Die Sprache richtet sich zuerst nach dem Browser. Die Beispiele verwenden die englischen Bezeichnungen.
