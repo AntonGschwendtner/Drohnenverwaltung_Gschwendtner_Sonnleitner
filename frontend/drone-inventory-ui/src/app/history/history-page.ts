@@ -10,6 +10,7 @@ import { SortHeader } from '../shared/sort-header';
 import { loanSortValue, SortState, sortItems } from '../shared/sort';
 import { matchesSearch, SearchField } from '../shared/search-field';
 import { StripSkeleton } from '../shared/strip-skeleton';
+import { ViewService } from '../view.service';
 
 @Component({
   selector: 'app-history-page',
@@ -43,7 +44,47 @@ import { StripSkeleton } from '../shared/strip-skeleton';
       @if (visibleLoans().length === 0) {
         <app-empty-state>{{ i18n.t('history.noMatch') }}</app-empty-state>
       } @else {
-      <table>
+      @if (view() === 'tiles') {
+        <ul class="drone-tiles history-tiles">
+          @for (loan of visibleLoans(); track loan.id; let index = $index) {
+            <li class="drone-tile tile-returned" [attr.data-history-tile]="loan.id" [style.animation-delay.ms]="index < 30 ? index * 30 : 0">
+              <div class="drone-tile-head">
+                <span class="drone-tile-bay">{{ loan.loanDate | date: 'dd.MM.' }} – {{ loan.returnDate | date: 'dd.MM.yyyy' }}</span>
+              </div>
+              @if (loan.droneId !== null) {
+                <a class="drone-tile-name" [routerLink]="['/drones', loan.droneId]">{{ loan.droneName }}</a>
+              } @else {
+                <span class="drone-tile-name former-group">{{ loan.droneName }}</span>
+              }
+              <p class="drone-tile-loan">
+                @if (loan.studentGroupId !== null) {
+                  <a [routerLink]="['/student-groups', loan.studentGroupId]">{{ loan.studentGroupName }}</a>
+                } @else {
+                  <span class="former-group">{{ loan.studentGroupName }}</span>
+                }
+              </p>
+              <p class="drone-tile-desc">
+                {{ i18n.t('field.batteries') }} {{ loan.batteries }}
+                @if (loan.missingBatteries) {
+                  <span class="missing">{{ i18n.t('history.missing', { count: '' + loan.missingBatteries }) }}</span>
+                }
+                · {{ i18n.t('field.propellers') }} {{ loan.propellers }}
+                @if (loan.missingPropellers) {
+                  <span class="missing">{{ i18n.t('history.missing', { count: '' + loan.missingPropellers }) }}</span>
+                }
+                @if (loan.dueDate) {
+                  <br />{{ i18n.t('history.planned', { date: (loan.dueDate | date: 'dd.MM.yyyy') ?? '' }) }}
+                }
+              </p>
+              @if (loan.note) {
+                <span class="strip-note">{{ loan.note }}</span>
+              }
+            </li>
+          }
+        </ul>
+      }
+      <!-- With tiles the table stays for printing only (REQ-025, REQ-057). -->
+      <table [class.print-table]="view() === 'tiles'">
         <thead>
           <tr>
             <th appSortHeader="group" [label]="i18n.t('field.studentGroup')" [(sort)]="sort"></th>
@@ -107,6 +148,8 @@ export class HistoryPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly document = inject(DOCUMENT);
   protected readonly i18n = inject(I18nService);
+  /** List or tiles as chosen in the settings (REQ-057). */
+  protected readonly view = inject(ViewService).view;
 
   protected readonly loans = signal<Loan[]>([]);
   protected readonly errorMessage = signal<string | null>(null);

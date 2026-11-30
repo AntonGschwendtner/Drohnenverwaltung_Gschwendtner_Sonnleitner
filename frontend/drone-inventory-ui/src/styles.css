@@ -541,7 +541,8 @@ h1::after {
 /* ───────────── Links to the detail pages (REQ-018, REQ-019) ───────────── */
 
 td a,
-.drone-tile-name {
+.drone-tile-name,
+.drone-tile-loan a {
   color: inherit;
   text-decoration: underline;
   text-decoration-color: var(--accent);
@@ -550,7 +551,8 @@ td a,
 }
 
 td a:hover,
-.drone-tile-name:hover {
+.drone-tile-name:hover,
+.drone-tile-loan a:hover {
   color: var(--accent);
 }
 
@@ -3178,6 +3180,37 @@ td button.busy::after {
 @media (max-width: 640px) {
   .drone-tiles {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Loans, history and reservations as tiles (REQ-057): due today in the signal colour, overdue in the alarm colour. */
+.drone-tile.tile-due {
+  --status: var(--signal);
+}
+
+.tile-returned { --status: var(--line-strong); }
+.tile-reserved { --status: var(--accent); }
+
+.drone-tile-head .long-running:first-child {
+  margin-left: 0;
+}
+
+.drone-tile-loan a {
+  font-weight: 700;
+}
+
+/* With tiles the history table is only there for printing (REQ-025). */
+table.print-table {
+  display: none;
+}
+
+@media print {
+  table.print-table {
+    display: table;
+  }
+
+  .history-tiles {
+    display: none !important;
   }
 }
 
