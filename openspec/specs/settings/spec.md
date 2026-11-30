@@ -6,7 +6,7 @@ Collects the settings of the application in one pop-up: language, light or dark 
 ## Requirements
 
 ### Requirement: Settings dialog
-The settings SHALL open as a dialog in the middle of the screen from a button in the header, without changing the address (REQ-037). An X at the top right SHALL close it without changes; "Apply" SHALL apply the choices and close it. The dialog SHALL offer the language (German, English) and the mode (light, dark).
+The settings SHALL open as a dialog in the middle of the screen from a button in the header, without changing the address (REQ-037). An X at the top right SHALL close it without changes; "Apply" SHALL apply the choices and close it. The dialog SHALL offer the language (German, English), the mode (light, dark) and the view (list, tiles); the view applies to every page with tiles (REQ-056).
 
 #### Scenario: Open the settings
 - **GIVEN** the drone page is open
@@ -23,6 +23,12 @@ The settings SHALL open as a dialog in the middle of the screen from a button in
 - **GIVEN** the settings dialog is open in English and light mode
 - **WHEN** the user chooses German and dark mode and clicks "Apply"
 - **THEN** the dialog closes and the app is shown in German and dark mode
+
+#### Scenario: Apply the view
+- **GIVEN** the view is "List"
+- **WHEN** the user chooses "Tiles" in the settings and clicks "Apply"
+- **THEN** the drone page and the student group page show tiles
+- **AND** the next visit of the app still shows tiles
 
 ### Requirement: General reset
 The settings SHALL offer a general reset with the separate choices "Return all drones", "Delete all drones", "Delete all student groups", "Delete the whole history" and "Delete the whole damage history" (REQ-038). Deleting the damage history SHALL remove every repaired defect and keep the open ones, because they still make their drones Defective (REQ-042). Only the chosen parts SHALL be done, after a confirmation that lists them. Deleting drones or student groups SHALL delete their active loans and keep their returned loans in the history under their names.

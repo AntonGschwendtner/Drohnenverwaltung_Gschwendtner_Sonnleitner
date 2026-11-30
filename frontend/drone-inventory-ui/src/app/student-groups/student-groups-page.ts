@@ -14,14 +14,11 @@ import { matchesSearch, SearchField } from '../shared/search-field';
 import { StripSkeleton } from '../shared/strip-skeleton';
 import { MembersDialog } from './members-dialog';
 import { TrashSection } from './trash-section';
-import { ListView, readView, storeView, ViewToggle } from '../shared/view-toggle';
-
-/** Where the group page remembers list or tiles (REQ-054). */
-const GROUP_VIEW_KEY = 'drone-inventory.group-view';
+import { ListView, ViewService } from '../view.service';
 
 @Component({
   selector: 'app-student-groups-page',
-  imports: [ConfirmDialog, EmptyState, MembersDialog, PageHead, TrashSection, ReactiveFormsModule, RouterLink, SearchField, SortHeader, StripSkeleton, ViewToggle],
+  imports: [ConfirmDialog, EmptyState, MembersDialog, PageHead, TrashSection, ReactiveFormsModule, RouterLink, SearchField, SortHeader, StripSkeleton],
   template: `
     <app-page-head
       bay="02"
@@ -58,7 +55,6 @@ const GROUP_VIEW_KEY = 'drone-inventory.group-view';
     } @else {
       <div class="list-tools">
         <app-search-field [label]="i18n.t('search.label')" [placeholder]="i18n.t('groups.searchHint')" [(value)]="search" />
-        <app-view-toggle [view]="view()" (viewChange)="setView($event)" />
       </div>
 
       @if (listErrorMessage(); as message) {
@@ -169,7 +165,7 @@ const GROUP_VIEW_KEY = 'drone-inventory.group-view';
       }
     }
 
-    <app-trash-section [view]="view()" (restored)="loadStudentGroups()" />
+    <app-trash-section [view]="viewSetting()" (restored)="loadStudentGroups()" />
 
     @if (membersGroup(); as studentGroup) {
       <app-members-dialog [group]="studentGroup" (changed)="membersChanged($event)" (closed)="closeMembers()" />
@@ -239,10 +235,12 @@ export class StudentGroupsPage implements OnInit {
   }
 
   /**
-   * List or tiles, like on the drone page (REQ-054). The tiles show which drones a group has right now, so the active
-   * loans are loaded only for them.
+   * List or tiles as chosen in the settings, like on the drone page (REQ-054, REQ-056); while a group is edited the
+   * page shows the list and then follows the setting again. The tiles show which drones a group has right now, so
+   * the active loans are loaded only for them.
    */
-  protected readonly view = signal<ListView>(readView(this.document, GROUP_VIEW_KEY));
+  protected readonly viewSetting = inject(ViewService).view;
+  protected readonly view = computed<ListView>(() => (this.editingId() !== null ? 'list' : this.viewSetting()));
   private readonly activeLoans = signal<Loan[]>([]);
   protected readonly activeLoansByGroup = computed(() => {
     const byGroup = new Map<number, Loan[]>();
@@ -263,14 +261,8 @@ export class StudentGroupsPage implements OnInit {
     );
   });
 
-  protected setView(view: ListView): void {
-    this.view.set(view);
-    storeView(this.document, GROUP_VIEW_KEY, view);
-  }
-
   /** Editing happens in the list, where the field has room. */
   protected editInList(studentGroup: StudentGroup): void {
-    this.setView('list');
     this.startEdit(studentGroup);
   }
 

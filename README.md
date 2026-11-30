@@ -8,7 +8,7 @@ Eine Web-Anwendung, mit der Drohnen und ihr Zubehör an Gruppen verliehen werden
 - Drohnen mit Namen und Beschreibung anlegen, zum Beispiel mit der WLAN-SSID oder bekannten Mängeln. Der Status (**Available**, **Loaned** oder **Defective**) ergibt sich automatisch aus Ausleihen und Schäden und wird nie von Hand gesetzt.
 - Gruppen anlegen und ihre Mitglieder mit Namen festhalten, einschließlich eines Gruppenleiters. Die Suche findet Gruppen auch über ihre Mitglieder.
 - Drohnen und Gruppen direkt in der Liste bearbeiten.
-- Drohnen und Schülergruppen wahlweise als Liste oder als **Kacheln** anzeigen, auch im Papierkorb. Drohnen-Kacheln zeigen, welche Gruppe die Drohne gerade hat; Gruppen-Kacheln zeigen Leiter, Mitglieder und welche Drohnen die Gruppe gerade hat, jeweils mit „fällig“ oder „überfällig“.
+- Drohnen und Schülergruppen wahlweise als Liste oder als **Kacheln** anzeigen, auch im Papierkorb; die Ansicht wird in den Einstellungen gewählt. Drohnen-Kacheln zeigen, welche Gruppe die Drohne gerade hat; Gruppen-Kacheln zeigen Leiter, Mitglieder und welche Drohnen die Gruppe gerade hat, jeweils mit „fällig“ oder „überfällig“.
 - Eine Detailseite für jede Drohne und jede Gruppe mit der aktiven Ausleihe, allen früheren Ausleihen und der Schadens-Historie. Bei Drohnen zeigt ein **Zeitstrahl** alle Ausleihen als farbige Balken je Gruppe und Schäden als rote Markierungen.
 - **Papierkorb:** Gelöschte Drohnen und Gruppen landen zuerst im Papierkorb. Dort lassen sie sich wiederherstellen, einzeln endgültig löschen oder mit „Papierkorb leeren“ alle auf einmal entfernen. Dabei entscheidet man, ob ihre Ausleihen in der Historie bleiben.
 
@@ -44,6 +44,7 @@ Eine Web-Anwendung, mit der Drohnen und ihr Zubehör an Gruppen verliehen werden
 Das Zahnrad oben rechts öffnet die Einstellungen:
 - Sprache Deutsch oder Englisch. Auch die Meldungen des Backends kommen in der gewählten Sprache.
 - Heller oder dunkler Modus.
+- **Ansicht** Liste oder Kacheln. Sie gilt nach „Übernehmen“ auf allen Seiten mit Kacheln: Drohnen, Schülergruppen und beide Papierkörbe.
 - **Generalreset:** Jeder Teil lässt sich einzeln ankreuzen:
   - alle Drohnen zurückgeben
   - alle Drohnen löschen

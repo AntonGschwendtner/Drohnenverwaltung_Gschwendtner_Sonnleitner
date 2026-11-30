@@ -15,14 +15,11 @@ import { SortState, sortItems, SortValue } from '../shared/sort';
 import { matchesSearch, SearchField } from '../shared/search-field';
 import { StripSkeleton } from '../shared/strip-skeleton';
 import { DroneTrashSection } from './drone-trash-section';
-import { ListView, readView, storeView, ViewToggle } from '../shared/view-toggle';
-
-/** Where the drone page remembers list or tiles (REQ-052). */
-const DRONE_VIEW_KEY = 'drone-inventory.drone-view';
+import { ListView, ViewService } from '../view.service';
 
 @Component({
   selector: 'app-drones-page',
-  imports: [ConfirmDialog, DatePipe, DroneTrashSection, EmptyState, PageHead, ReactiveFormsModule, RouterLink, SearchField, SortHeader, StripSkeleton, ViewToggle],
+  imports: [ConfirmDialog, DatePipe, DroneTrashSection, EmptyState, PageHead, ReactiveFormsModule, RouterLink, SearchField, SortHeader, StripSkeleton],
   template: `
     <app-page-head
       bay="01"
@@ -93,7 +90,6 @@ const DRONE_VIEW_KEY = 'drone-inventory.drone-view';
             </button>
           }
         </div>
-        <app-view-toggle [view]="view()" (viewChange)="setView($event)" />
       </div>
 
       @if (listErrorMessage(); as message) {
@@ -270,7 +266,7 @@ const DRONE_VIEW_KEY = 'drone-inventory.drone-view';
       />
     }
 
-    <app-drone-trash-section [view]="view()" (restored)="loadDrones()" />
+    <app-drone-trash-section [view]="viewSetting()" (restored)="loadDrones()" />
 
     @if (pendingDelete(); as drone) {
       <app-confirm-dialog
@@ -366,10 +362,12 @@ export class DronesPage implements OnInit {
   }
 
   /**
-   * List or tiles (REQ-052). The choice is remembered in this browser. The tiles also show who has a drone, so the
-   * active loans are loaded only when the tiles are shown.
+   * List or tiles as chosen in the settings (REQ-052, REQ-056); while a row is edited the page shows the list and
+   * then follows the setting again. The tiles also show who has a drone, so the active loans are loaded only for the
+   * tiles.
    */
-  protected readonly view = signal<ListView>(readView(this.document, DRONE_VIEW_KEY));
+  protected readonly viewSetting = inject(ViewService).view;
+  protected readonly view = computed<ListView>(() => (this.editingId() !== null ? 'list' : this.viewSetting()));
   private readonly activeLoans = signal<Loan[]>([]);
   protected readonly activeLoanByDrone = computed(
     () => new Map(this.activeLoans().filter((loan) => loan.droneId !== null).map((loan) => [loan.droneId as number, loan])),
@@ -384,14 +382,8 @@ export class DronesPage implements OnInit {
     );
   });
 
-  protected setView(view: ListView): void {
-    this.view.set(view);
-    storeView(this.document, DRONE_VIEW_KEY, view);
-  }
-
   /** Editing happens in the list, where the fields have room. */
   protected editInList(drone: Drone): void {
-    this.setView('list');
     this.startEdit(drone);
   }
 

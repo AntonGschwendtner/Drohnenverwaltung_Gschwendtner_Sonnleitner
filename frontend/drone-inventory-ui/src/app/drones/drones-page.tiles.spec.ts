@@ -3,9 +3,10 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Drone, Loan } from '../api.service';
+import { VIEW_STORAGE_KEY, ViewService } from '../view.service';
 import { DronesPage } from './drones-page';
 
-/** The drones as tiles (REQ-052). */
+/** The drones as tiles, as chosen in the settings (REQ-052, REQ-056). */
 describe('DronesPage tiles', () => {
   let fixture: ComponentFixture<DronesPage>;
   let http: HttpTestingController;
@@ -32,7 +33,7 @@ describe('DronesPage tiles', () => {
   };
 
   beforeEach(async () => {
-    localStorage.removeItem('drone-inventory.drone-view');
+    localStorage.removeItem(VIEW_STORAGE_KEY);
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
@@ -46,7 +47,7 @@ describe('DronesPage tiles', () => {
 
   afterEach(() => {
     http.verify();
-    localStorage.removeItem('drone-inventory.drone-view');
+    localStorage.removeItem(VIEW_STORAGE_KEY);
   });
 
   async function settle(): Promise<void> {
@@ -54,16 +55,18 @@ describe('DronesPage tiles', () => {
     fixture.detectChanges();
   }
 
+  /** What "Apply" in the settings does with the view "Tiles". */
   async function showTiles(): Promise<void> {
-    (element.querySelector('button.view-tiles') as HTMLButtonElement).click();
+    TestBed.inject(ViewService).use('tiles');
     await settle();
     http.expectOne('/api/loans?status=Active').flush([loan]);
     await settle();
   }
 
-  it('starts as a list and loads no loans for it', () => {
+  it('starts as a list, loads no loans for it and offers no switch', () => {
     expect(element.querySelector('table')).not.toBeNull();
     expect(element.querySelector('.drone-tiles')).toBeNull();
+    expect(element.querySelector('.view-toggle, button.view-tiles')).toBeNull();
     http.expectNone('/api/loans?status=Active');
   });
 
@@ -76,7 +79,7 @@ describe('DronesPage tiles', () => {
     expect(tiles[0].querySelector('.drone-tile-loan')?.textContent).toContain('Group 3 · 9 days');
     expect(tiles[0].querySelector('.drone-tile-loan')?.textContent).toContain('Overdue for 2 days');
     expect(tiles[1].querySelector('button.report')).not.toBeNull();
-    expect(element.querySelector('button.view-tiles')?.getAttribute('aria-pressed')).toBe('true');
+    expect(element.querySelector('.view-toggle, button.view-tiles')).toBeNull();
   });
 
   it('shows the trash as tiles too, with restore and delete for good', async () => {
@@ -96,14 +99,24 @@ describe('DronesPage tiles', () => {
     expect(element.querySelector('button.empty-trash')).not.toBeNull();
   });
 
-  it('remembers the choice and edits in the list', async () => {
+  it('Edit from a tile', async () => {
     await showTiles();
-    expect(localStorage.getItem('drone-inventory.drone-view')).toBe('tiles');
 
     (element.querySelector('[data-drone-tile="8"] button.edit') as HTMLButtonElement).click();
     await settle();
 
     expect(element.querySelector('.drone-tiles')).toBeNull();
     expect((element.querySelector('input[name="editName"]') as HTMLInputElement).value).toBe('TELLO-08');
+    expect(TestBed.inject(ViewService).view()).toBe('tiles');
+
+    // After the edit the page follows the setting again.
+    const cancel = Array.from(element.querySelectorAll<HTMLButtonElement>('button.quiet')).find(
+      (button) => button.textContent?.trim() === 'Cancel',
+    )!;
+    cancel.click();
+    await settle();
+    http.match('/api/loans?status=Active').forEach((request) => request.flush([loan]));
+    await settle();
+    expect(element.querySelector('[data-drone-tile="8"]')).not.toBeNull();
   });
 });
