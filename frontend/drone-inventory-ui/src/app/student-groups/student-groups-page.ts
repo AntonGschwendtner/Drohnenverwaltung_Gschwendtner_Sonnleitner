@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { afterNextRender, Component, computed, effect, inject, Injector, linkedSignal, OnInit, signal, untracked, viewChild } from '@angular/core';
+import { afterNextRender, Component, computed, effect, inject, Injector, OnInit, signal, untracked, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService, Loan, readErrorMessage, StudentGroup } from '../api.service';
@@ -165,7 +165,7 @@ import { ListView, ViewService } from '../view.service';
       }
     }
 
-    <app-trash-section [view]="view()" (restored)="loadStudentGroups()" />
+    <app-trash-section [view]="viewSetting()" (restored)="loadStudentGroups()" />
 
     @if (membersGroup(); as studentGroup) {
       <app-members-dialog [group]="studentGroup" (changed)="membersChanged($event)" (closed)="closeMembers()" />
@@ -235,11 +235,12 @@ export class StudentGroupsPage implements OnInit {
   }
 
   /**
-   * List or tiles as chosen in the settings, like on the drone page (REQ-054, REQ-056); editing switches this page to
-   * the list until the setting changes again. The tiles show which drones a group has right now, so the active loans
-   * are loaded only for them.
+   * List or tiles as chosen in the settings, like on the drone page (REQ-054, REQ-056); while a group is edited the
+   * page shows the list and then follows the setting again. The tiles show which drones a group has right now, so
+   * the active loans are loaded only for them.
    */
-  protected readonly view = linkedSignal<ListView>(inject(ViewService).view);
+  protected readonly viewSetting = inject(ViewService).view;
+  protected readonly view = computed<ListView>(() => (this.editingId() !== null ? 'list' : this.viewSetting()));
   private readonly activeLoans = signal<Loan[]>([]);
   protected readonly activeLoansByGroup = computed(() => {
     const byGroup = new Map<number, Loan[]>();
@@ -262,7 +263,6 @@ export class StudentGroupsPage implements OnInit {
 
   /** Editing happens in the list, where the field has room. */
   protected editInList(studentGroup: StudentGroup): void {
-    this.view.set('list');
     this.startEdit(studentGroup);
   }
 

@@ -1,5 +1,5 @@
 import { DatePipe, DOCUMENT } from '@angular/common';
-import { afterNextRender, Component, computed, effect, inject, Injector, linkedSignal, OnInit, signal, untracked, viewChild } from '@angular/core';
+import { afterNextRender, Component, computed, effect, inject, Injector, OnInit, signal, untracked, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
@@ -266,7 +266,7 @@ import { ListView, ViewService } from '../view.service';
       />
     }
 
-    <app-drone-trash-section [view]="view()" (restored)="loadDrones()" />
+    <app-drone-trash-section [view]="viewSetting()" (restored)="loadDrones()" />
 
     @if (pendingDelete(); as drone) {
       <app-confirm-dialog
@@ -362,10 +362,12 @@ export class DronesPage implements OnInit {
   }
 
   /**
-   * List or tiles as chosen in the settings (REQ-052, REQ-056); editing switches this page to the list until the
-   * setting changes again. The tiles also show who has a drone, so the active loans are loaded only for the tiles.
+   * List or tiles as chosen in the settings (REQ-052, REQ-056); while a row is edited the page shows the list and
+   * then follows the setting again. The tiles also show who has a drone, so the active loans are loaded only for the
+   * tiles.
    */
-  protected readonly view = linkedSignal<ListView>(inject(ViewService).view);
+  protected readonly viewSetting = inject(ViewService).view;
+  protected readonly view = computed<ListView>(() => (this.editingId() !== null ? 'list' : this.viewSetting()));
   private readonly activeLoans = signal<Loan[]>([]);
   protected readonly activeLoanByDrone = computed(
     () => new Map(this.activeLoans().filter((loan) => loan.droneId !== null).map((loan) => [loan.droneId as number, loan])),
@@ -382,7 +384,6 @@ export class DronesPage implements OnInit {
 
   /** Editing happens in the list, where the fields have room. */
   protected editInList(drone: Drone): void {
-    this.view.set('list');
     this.startEdit(drone);
   }
 

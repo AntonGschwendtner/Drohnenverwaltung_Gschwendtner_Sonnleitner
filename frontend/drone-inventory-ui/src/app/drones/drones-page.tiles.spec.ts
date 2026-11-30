@@ -108,5 +108,15 @@ describe('DronesPage tiles', () => {
     expect(element.querySelector('.drone-tiles')).toBeNull();
     expect((element.querySelector('input[name="editName"]') as HTMLInputElement).value).toBe('TELLO-08');
     expect(TestBed.inject(ViewService).view()).toBe('tiles');
+
+    // After the edit the page follows the setting again.
+    const cancel = Array.from(element.querySelectorAll<HTMLButtonElement>('button.quiet')).find(
+      (button) => button.textContent?.trim() === 'Cancel',
+    )!;
+    cancel.click();
+    await settle();
+    http.match('/api/loans?status=Active').forEach((request) => request.flush([loan]));
+    await settle();
+    expect(element.querySelector('[data-drone-tile="8"]')).not.toBeNull();
   });
 });
