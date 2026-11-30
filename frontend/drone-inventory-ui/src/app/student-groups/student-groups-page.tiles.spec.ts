@@ -3,9 +3,10 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Loan, StudentGroup } from '../api.service';
+import { VIEW_STORAGE_KEY, ViewService } from '../view.service';
 import { StudentGroupsPage } from './student-groups-page';
 
-/** The student groups as tiles (REQ-054). */
+/** The student groups as tiles, as chosen in the settings (REQ-054, REQ-056). */
 describe('StudentGroupsPage tiles', () => {
   let fixture: ComponentFixture<StudentGroupsPage>;
   let http: HttpTestingController;
@@ -41,7 +42,7 @@ describe('StudentGroupsPage tiles', () => {
   };
 
   beforeEach(async () => {
-    localStorage.removeItem('drone-inventory.group-view');
+    localStorage.removeItem(VIEW_STORAGE_KEY);
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
@@ -55,7 +56,7 @@ describe('StudentGroupsPage tiles', () => {
 
   afterEach(() => {
     http.verify();
-    localStorage.removeItem('drone-inventory.group-view');
+    localStorage.removeItem(VIEW_STORAGE_KEY);
   });
 
   async function settle(): Promise<void> {
@@ -64,7 +65,7 @@ describe('StudentGroupsPage tiles', () => {
   }
 
   it('shows a tile per group with leader, members and the drones it has', async () => {
-    (element.querySelector('button.view-tiles') as HTMLButtonElement).click();
+    TestBed.inject(ViewService).use('tiles');
     await settle();
     http.expectOne('/api/loans?status=Active').flush([loan]);
     await settle();
@@ -80,11 +81,11 @@ describe('StudentGroupsPage tiles', () => {
     const idle = element.querySelector('[data-group-tile="4"]') as HTMLElement;
     expect(idle.classList).not.toContain('tile-busy');
     expect(idle.querySelector('.drone-tile-loan')).toBeNull();
-    expect(localStorage.getItem('drone-inventory.group-view')).toBe('tiles');
+    expect(element.querySelector('.view-toggle, button.view-tiles')).toBeNull();
   });
 
   it('edits in the list', async () => {
-    (element.querySelector('button.view-tiles') as HTMLButtonElement).click();
+    TestBed.inject(ViewService).use('tiles');
     await settle();
     http.expectOne('/api/loans?status=Active').flush([]);
     await settle();
@@ -94,5 +95,6 @@ describe('StudentGroupsPage tiles', () => {
 
     expect(element.querySelector('.group-tiles')).toBeNull();
     expect((element.querySelector('input[name="editName"]') as HTMLInputElement).value).toBe('Group 4');
+    expect(TestBed.inject(ViewService).view()).toBe('tiles');
   });
 });

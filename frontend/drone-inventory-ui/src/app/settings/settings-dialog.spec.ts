@@ -7,9 +7,10 @@ import { App } from '../app';
 import { routes } from '../app.routes';
 import { I18nService } from '../i18n.service';
 import { ThemeService } from '../theme.service';
+import { VIEW_STORAGE_KEY, ViewService } from '../view.service';
 import { PAGE_RELOAD } from './settings-dialog';
 
-/** Scenarios of "Settings dialog", "General reset" and "Backup and restore" in the app (REQ-037 to REQ-039). */
+/** Scenarios of "Settings dialog", "General reset" and "Backup and restore" in the app (REQ-037 to REQ-039, REQ-056). */
 describe('Settings dialog', () => {
   let fixture: ComponentFixture<App>;
   let http: HttpTestingController;
@@ -27,6 +28,7 @@ describe('Settings dialog', () => {
     http = TestBed.inject(HttpTestingController);
     TestBed.inject(I18nService).use('en');
     TestBed.inject(ThemeService).use('light');
+    TestBed.inject(ViewService).use('list');
     fixture = TestBed.createComponent(App);
     element = fixture.nativeElement as HTMLElement;
     await TestBed.inject(Router).navigateByUrl('/drones');
@@ -39,6 +41,7 @@ describe('Settings dialog', () => {
     http.verify();
     localStorage.removeItem('drone-inventory-language');
     localStorage.removeItem('drone-inventory-theme');
+    localStorage.removeItem(VIEW_STORAGE_KEY);
   });
 
   async function settle(): Promise<void> {
@@ -76,12 +79,15 @@ describe('Settings dialog', () => {
     await openSettings();
     await click('.settings-dialog input[name="language"][value="de"]');
     await click('.settings-dialog input[name="theme"][value="dark"]');
+    await click('.settings-dialog input[name="view"][value="tiles"]');
 
     await click('.settings-dialog .dialog-close');
 
     expect(dialog()).toBeNull();
     expect(TestBed.inject(I18nService).language()).toBe('en');
     expect(TestBed.inject(ThemeService).theme()).toBe('light');
+    expect(TestBed.inject(ViewService).view()).toBe('list');
+    expect(element.querySelector('.drone-tiles')).toBeNull();
   });
 
   it('closes with Escape without changes', async () => {
@@ -109,6 +115,32 @@ describe('Settings dialog', () => {
     http.expectNone({ method: 'POST' });
     expect(reload).not.toHaveBeenCalled();
   });
+
+  it('Apply the view', async () => {
+    await openSettings();
+
+    await click('.settings-dialog input[name="view"][value="tiles"]');
+    await click('.settings-dialog button.apply');
+
+    expect(dialog()).toBeNull();
+    expect(localStorage.getItem(VIEW_STORAGE_KEY)).toBe('tiles');
+
+    await openPage('/student-groups', { '/api/student-groups': [{ id: 3, name: 'Group 3', leaderName: null, members: [] }] });
+    expect(element.querySelector('[data-group-tile="3"]')).not.toBeNull();
+
+    await openPage('/drones', { '/api/drones': [{ id: 8, name: 'TELLO-08', status: 'Available', description: '' }] });
+    expect(element.querySelector('[data-drone-tile="8"]')).not.toBeNull();
+  });
+
+  /** Opens a page and answers its requests; addresses not named get an empty list. */
+  async function openPage(url: string, answers: Record<string, unknown>): Promise<void> {
+    await TestBed.inject(Router).navigateByUrl(url);
+    await settle();
+    for (let round = 0; round < 3; round++) {
+      http.match(() => true).forEach((request) => request.flush(answers[request.request.urlWithParams] ?? []));
+      await settle();
+    }
+  }
 
   it('Reset not confirmed', async () => {
     await openSettings();

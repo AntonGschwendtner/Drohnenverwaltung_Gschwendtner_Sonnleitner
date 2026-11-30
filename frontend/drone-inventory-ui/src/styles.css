@@ -3086,10 +3086,6 @@ td button.busy::after {
 
 /* ───────────── Drone tiles: stands in a hangar (REQ-052) ───────────── */
 
-.list-tools .view-toggle {
-  margin-left: auto;
-}
-
 .drone-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
@@ -3180,10 +3176,6 @@ td button.busy::after {
 }
 
 @media (max-width: 640px) {
-  .list-tools .view-toggle {
-    margin-left: 0;
-  }
-
   .drone-tiles {
     grid-template-columns: 1fr;
   }
@@ -3388,14 +3380,10 @@ main .week-grid thead th:first-child {
   }
 }
 
-/* List and tiles as small line icons instead of words (REQ-052). */
-.view-toggle button {
-  padding: 0.45rem 0.7rem;
-}
-
+/* List and tiles as small line icons next to the words in the settings (REQ-056). */
 .view-icon {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.1rem;
+  height: 1.1rem;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;

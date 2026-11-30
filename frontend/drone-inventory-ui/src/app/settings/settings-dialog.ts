@@ -4,6 +4,7 @@ import { concat, last, Observable, tap } from 'rxjs';
 import { ApiService, readErrorMessage, ResetRequest } from '../api.service';
 import { I18nService, Language } from '../i18n.service';
 import { Theme, ThemeService } from '../theme.service';
+import { ListView, ViewService } from '../view.service';
 
 /** Reloads the page after a reset or restore, so every list shows the new data. Replaced in tests. */
 export const PAGE_RELOAD = new InjectionToken<() => void>('PAGE_RELOAD', {
@@ -17,7 +18,7 @@ type ResetChoice = keyof ResetRequest;
 
 /**
  * The settings as a pop-up in the middle of the screen (REQ-037); the address does not change. The X closes
- * without changes, "Apply" applies language and mode and runs a ticked general reset (REQ-038) or a chosen backup
+ * without changes, "Apply" applies language, mode and view (REQ-056) and runs a ticked general reset (REQ-038) or a chosen backup
  * restore (REQ-039) after one more confirmation. Downloading a backup happens at once.
  */
 @Component({
@@ -68,6 +69,34 @@ type ResetChoice = keyof ResetRequest;
           </div>
         </fieldset>
 
+        <fieldset class="settings-group settings-choice">
+          <legend>{{ i18n.t('settings.view') }}</legend>
+          <div class="segments">
+            <label class="segment">
+              <input type="radio" name="view" value="list" [checked]="view() === 'list'" (change)="view.set('list')" />
+              <svg class="segment-code view-icon" viewBox="0 0 20 20" aria-hidden="true">
+                <rect x="2" y="3" width="3" height="3" />
+                <rect x="2" y="8.5" width="3" height="3" />
+                <rect x="2" y="14" width="3" height="3" />
+                <line x1="7.5" y1="4.5" x2="18" y2="4.5" />
+                <line x1="7.5" y1="10" x2="18" y2="10" />
+                <line x1="7.5" y1="15.5" x2="18" y2="15.5" />
+              </svg>
+              {{ i18n.t('view.list') }}
+            </label>
+            <label class="segment">
+              <input type="radio" name="view" value="tiles" [checked]="view() === 'tiles'" (change)="view.set('tiles')" />
+              <svg class="segment-code view-icon" viewBox="0 0 20 20" aria-hidden="true">
+                <rect x="2" y="2" width="6.5" height="6.5" />
+                <rect x="11.5" y="2" width="6.5" height="6.5" />
+                <rect x="2" y="11.5" width="6.5" height="6.5" />
+                <rect x="11.5" y="11.5" width="6.5" height="6.5" />
+              </svg>
+              {{ i18n.t('view.tiles') }}
+            </label>
+          </div>
+        </fieldset>
+
         <fieldset class="settings-group settings-reset">
           <legend>{{ i18n.t('settings.reset') }}</legend>
           @for (choice of resetChoices; track choice) {
@@ -100,6 +129,7 @@ type ResetChoice = keyof ResetRequest;
 export class SettingsDialog {
   private readonly api = inject(ApiService);
   private readonly themeService = inject(ThemeService);
+  private readonly viewService = inject(ViewService);
   private readonly reloadPage = inject(PAGE_RELOAD);
   protected readonly i18n = inject(I18nService);
 
@@ -108,6 +138,7 @@ export class SettingsDialog {
   /** Copies of the current choices; they take effect only with "Apply". */
   protected readonly language = signal<Language>(this.i18n.language());
   protected readonly theme = signal<Theme>(this.themeService.theme());
+  protected readonly view = signal<ListView>(this.viewService.view());
   protected readonly reset = signal<ResetRequest>({
     returnAllDrones: false,
     deleteAllDrones: false,
@@ -215,6 +246,7 @@ export class SettingsDialog {
   private applyLook(): void {
     this.i18n.use(this.language());
     this.themeService.use(this.theme());
+    this.viewService.use(this.view());
   }
 
   protected onKeydown(event: KeyboardEvent): void {
