@@ -44,17 +44,33 @@ export class App {
 
   /**
    * The column titles of a list stay right below the header while the list scrolls (REQ-058). The header changes its
-   * height with the width of the window, so its height is measured and given to the CSS as --tower-height.
+   * height with the width of the window, so its exact height, fractions included, is given to the CSS as
+   * --tower-height. While a list runs under the header its titles are marked "is-stuck" and become a dark band that
+   * continues the header.
    */
   private trackTowerHeight(document: Document, host: ElementRef<HTMLElement>, destroyRef: DestroyRef): void {
     afterNextRender(() => {
       const tower = host.nativeElement.querySelector<HTMLElement>('header.tower');
-      if (!tower) {
+      const view = document.defaultView;
+      if (!tower || !view) {
         return;
       }
 
-      const update = () => document.documentElement.style.setProperty('--tower-height', `${tower.offsetHeight}px`);
+      const markStuck = () => {
+        const towerBottom = tower.getBoundingClientRect().bottom;
+        for (const head of host.nativeElement.querySelectorAll<HTMLElement>('main table:not(.week-grid) thead')) {
+          const table = head.parentElement?.getBoundingClientRect();
+          head.classList.toggle('is-stuck', !!table && table.top < towerBottom - 1 && table.bottom > towerBottom);
+        }
+      };
+      const update = () => {
+        document.documentElement.style.setProperty('--tower-height', `${tower.getBoundingClientRect().height}px`);
+        markStuck();
+      };
+
       update();
+      view.addEventListener('scroll', markStuck, { passive: true });
+      destroyRef.onDestroy(() => view.removeEventListener('scroll', markStuck));
       if (typeof ResizeObserver !== 'undefined') {
         const observer = new ResizeObserver(update);
         observer.observe(tower);

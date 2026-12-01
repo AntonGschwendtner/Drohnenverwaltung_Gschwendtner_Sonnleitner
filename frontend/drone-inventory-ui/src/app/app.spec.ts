@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { vi } from 'vitest';
 import { App } from './app';
 import { routes } from './app.routes';
 
@@ -35,7 +36,27 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
 
-    expect(document.documentElement.style.getPropertyValue('--tower-height')).toMatch(/^\d+px$/);
+    expect(document.documentElement.style.getPropertyValue('--tower-height')).toMatch(/^\d+(\.\d+)?px$/);
+  });
+
+  it('turns the titles of a list running under the header into a band (REQ-058)', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const table = document.createElement('table');
+    table.innerHTML = '<thead><tr><th>Drone</th></tr></thead><tbody><tr><td>TELLO-07</td></tr></tbody>';
+    element.querySelector('main')!.appendChild(table);
+    const rect = (top: number, bottom: number) => ({ top, bottom, height: bottom - top }) as DOMRect;
+    vi.spyOn(element.querySelector('header.tower')!, 'getBoundingClientRect').mockReturnValue(rect(0, 62));
+    const tableRect = vi.spyOn(table, 'getBoundingClientRect');
+
+    tableRect.mockReturnValue(rect(-300, 600));
+    window.dispatchEvent(new Event('scroll'));
+    expect(table.tHead!.classList).toContain('is-stuck');
+
+    tableRect.mockReturnValue(rect(200, 900));
+    window.dispatchEvent(new Event('scroll'));
+    expect(table.tHead!.classList).not.toContain('is-stuck');
   });
 
   it('opens the page Today by default (scenario "Open the app")', async () => {

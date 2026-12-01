@@ -996,18 +996,50 @@ main table:not(.week-grid) thead th {
   position: sticky;
   top: var(--tower-height, 4rem);
   z-index: 4;
-  padding-top: 0.55rem;
-  padding-bottom: 0.45rem;
-  background: var(--page);
-  box-shadow: 0 2px 0 var(--line);
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+  transition:
+    color 0.2s var(--ease),
+    background-color 0.2s var(--ease);
 }
 
-/* The band also covers the shadow of the rows on the right. */
-main table:not(.week-grid) thead th:last-child {
-  box-shadow:
-    0 2px 0 var(--line),
-    10px 0 0 var(--page),
-    10px 2px 0 var(--line);
+/*
+ * While the list runs under the header, the titles become a dark band across the whole width, as if the header got
+ * a second row: no gap, no light strip, an orange edge and a short shadow below. border-image paints beyond the cell
+ * without changing the layout.
+ */
+main table:not(.week-grid) thead.is-stuck th {
+  color: var(--tower-muted);
+  border-image: linear-gradient(
+      to bottom,
+      var(--tower) calc(100% - 5px),
+      var(--tower-signal) calc(100% - 5px) calc(100% - 3px),
+      rgb(0 0 0 / 0.28) calc(100% - 3px)
+    )
+    fill 0 / 0 / 0 0 3px;
+}
+
+/* Only the outer cells reach out to the edges of the window, so no cell covers the titles of its neighbours. */
+main table:not(.week-grid) thead.is-stuck th:first-child {
+  border-image-outset: 0 0 3px 100vmax;
+}
+
+main table:not(.week-grid) thead.is-stuck th:last-child {
+  border-image-outset: 0 100vmax 3px 0;
+}
+
+main table:not(.week-grid) thead.is-stuck th:only-child {
+  border-image-outset: 0 100vmax 3px;
+}
+
+main table:not(.week-grid) thead.is-stuck th[aria-sort='ascending'],
+main table:not(.week-grid) thead.is-stuck th[aria-sort='descending'],
+main table:not(.week-grid) thead.is-stuck .sort-button:hover {
+  color: var(--tower-ink);
+}
+
+main table:not(.week-grid) thead.is-stuck .sort-mark {
+  color: var(--tower-signal);
 }
 
 /* Sortable headers: the label is a button, the mark shows the order (REQ-020). */
