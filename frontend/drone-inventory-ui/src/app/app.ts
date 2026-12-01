@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, ElementRef, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { I18nService } from './i18n.service';
 import { SettingsDialog } from './settings/settings-dialog';
@@ -39,6 +39,28 @@ export class App {
     const timer = setInterval(() => this.time.set(App.formatTime(new Date())), 1000);
     destroyRef.onDestroy(() => clearInterval(timer));
     this.followPointer(inject(DOCUMENT), destroyRef);
+    this.trackTowerHeight(inject(DOCUMENT), inject(ElementRef<HTMLElement>), destroyRef);
+  }
+
+  /**
+   * The column titles of a list stay right below the header while the list scrolls (REQ-058). The header changes its
+   * height with the width of the window, so its height is measured and given to the CSS as --tower-height.
+   */
+  private trackTowerHeight(document: Document, host: ElementRef<HTMLElement>, destroyRef: DestroyRef): void {
+    afterNextRender(() => {
+      const tower = host.nativeElement.querySelector<HTMLElement>('header.tower');
+      if (!tower) {
+        return;
+      }
+
+      const update = () => document.documentElement.style.setProperty('--tower-height', `${tower.offsetHeight}px`);
+      update();
+      if (typeof ResizeObserver !== 'undefined') {
+        const observer = new ResizeObserver(update);
+        observer.observe(tower);
+        destroyRef.onDestroy(() => observer.disconnect());
+      }
+    });
   }
 
   /**

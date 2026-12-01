@@ -209,7 +209,7 @@ The drone page SHALL show the number of all drones, of available drones and of l
 - WHEN the drone page is shown
 - THEN the overview shows 3 drones, 2 available and 1 loaned
 
-## Weitere Anforderungen (REQ-015 bis REQ-057)
+## Weitere Anforderungen (REQ-015 bis REQ-058)
 
 Diese Anforderungen sind als OpenSpec-Changes beschlossen und alle umgesetzt (Stand 2026-11-25). Die vollständigen Szenarien stehen in den Delta-Specs des jeweiligen Change unter `openspec/changes/<change>/specs/`.
 
@@ -258,6 +258,7 @@ Diese Anforderungen sind als OpenSpec-Changes beschlossen und alle umgesetzt (St
 | REQ-055 | Testdaten | Start mit `--demo-data` füllt eine leere Datenbank so, dass jede Seite etwas zeigt; Daten richten sich nach dem heutigen Tag | `demo-data` |
 | REQ-056 | Ansicht in den Einstellungen | Liste oder Kacheln wird in den Einstellungen gewählt und gilt auf allen Seiten mit Kacheln; die Umschalter auf den Seiten entfallen | `view-in-settings` |
 | REQ-057 | Kacheln überall | Mit der Ansicht Kacheln auch aktive Ausleihen, Historie und Reservierungen als Kacheln; Wochenübersicht bleibt Raster, Druck bleibt Tabelle | `tiles-everywhere` |
+| REQ-058 | Spaltentitel bleiben sichtbar | In der Listenansicht bleiben die Spaltentitel beim Scrollen direkt unter dem Header stehen | `sticky-table-headers` |
 
 ## Out of Scope
 

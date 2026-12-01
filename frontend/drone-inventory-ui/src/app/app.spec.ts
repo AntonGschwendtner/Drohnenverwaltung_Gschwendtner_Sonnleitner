@@ -30,6 +30,14 @@ describe('App', () => {
     ]);
   });
 
+  it('gives the CSS the height of the header, so the column titles stay below it (REQ-058)', async () => {
+    document.documentElement.style.removeProperty('--tower-height');
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+
+    expect(document.documentElement.style.getPropertyValue('--tower-height')).toMatch(/^\d+px$/);
+  });
+
   it('opens the page Today by default (scenario "Open the app")', async () => {
     TestBed.createComponent(App);
 

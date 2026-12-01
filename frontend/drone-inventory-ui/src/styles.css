@@ -988,6 +988,28 @@ thead th:first-child {
   padding-left: 1.75rem;
 }
 
+/*
+ * The column titles stay right below the header while a list scrolls (REQ-058). The week overview scrolls sideways
+ * in its own frame and keeps its titles; on narrow screens every row is a card with its own labels.
+ */
+main table:not(.week-grid) thead th {
+  position: sticky;
+  top: var(--tower-height, 4rem);
+  z-index: 4;
+  padding-top: 0.55rem;
+  padding-bottom: 0.45rem;
+  background: var(--page);
+  box-shadow: 0 2px 0 var(--line);
+}
+
+/* The band also covers the shadow of the rows on the right. */
+main table:not(.week-grid) thead th:last-child {
+  box-shadow:
+    0 2px 0 var(--line),
+    10px 0 0 var(--page),
+    10px 2px 0 var(--line);
+}
+
 /* Sortable headers: the label is a button, the mark shows the order (REQ-020). */
 .sort-button {
   gap: 0.4rem;
@@ -2435,6 +2457,8 @@ td button.busy::after {
   td:first-child,
   td:last-child,
   thead th {
+    position: static !important;
+    box-shadow: none !important;
     padding: 4pt 6pt;
     border: 1px solid #000000;
     background: #ffffff;
